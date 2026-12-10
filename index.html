@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHAWARMA (SHA) — Voice-to-Credential Platform · Al Dhafra, UAE</title>
+<meta name="description" content="Shawarma (Sha) turns short event work into proof of skill that employers can read. Speak. Verify. Share.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">S</span> Shawarma (Sha)
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="#why">Why</a>
+      <a href="#tech">Tech</a>
+      <a href="#trust">Trust</a>
+      <a href="#pilot">Pilot</a>
+      <a href="#risks">Risks</a>
+      <a href="#passport">Passport</a>
+    </nav>
+    <a class="repo-btn" href="https://github.com/Dev2151/track-2-tatweer" target="_blank" rel="noopener" aria-label="Open the full repository with the README and design files">↗ Repo &amp; README</a>
+    <button class="dl-btn" type="button" data-download="" aria-label="Download this page"><span class="dl-long">↓ Download this page</span><span class="dl-short">↓ Save</span></button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-meta">
+      <span class="tag solid">Concept document</span>
+      <span class="tag">December 2026</span>
+      <span class="tag">Al Dhafra · UAE</span>
+      <span class="tag">Strategic proposal</span>
+    </div>
+
+    <h1>
+      <span class="thin">A voice-to-credential platform</span>
+      Shawarma
+      <span class="out">(Sha)</span>
+    </h1>
+
+    <div class="hero-lede">
+      <div class="stack-sm">
+        <span class="label">The proposition</span>
+        <p>A hiring app for seasonal youth work. It turns short event shifts into credible proof of skill. That evidence can support longer-term employment.</p>
+        <p class="small dim" style="margin-top:1rem;">From temporary shifts to lasting career opportunities.</p>
+      </div>
+      <div class="stack-sm">
+        <span class="label">Core promise</span>
+        <p>Make real work easier to record, easier to verify and easier for employers to understand.</p>
+      </div>
+    </div>
+
+    <div class="hero-facts">
+      <div><span>Location</span><b>Al Dhafra, UAE</b></div>
+      <div><span>Model</span><b>Pilot first, scale second</b></div>
+      <div><span>Workflow</span><b>Speak · Verify · Share</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Speak ✱</span><span>Verify ✱</span><span>Share ✱</span><span>Record the shift ✱</span><span>Confirm the facts ✱</span><span>Carry it forward ✱</span>
+    <span>Speak ✱</span><span>Verify ✱</span><span>Share ✱</span><span>Record the shift ✱</span><span>Confirm the facts ✱</span><span>Carry it forward ✱</span>
+  </div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<section class="paper" id="contents">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">00</span>
+      <div>
+        <span class="kicker">Inside this document</span>
+        <h2>Contents</h2>
+      </div>
+    </div>
+
+    <div class="index-list">
+      <a href="#summary"><span class="num">—</span> Executive summary</a>
+      <a href="#minute"><span class="num">—</span> The idea in one minute</a>
+      <a href="#problem"><span class="num">01</span> Experience can disappear when the event ends</a>
+      <a href="#solution"><span class="num">02</span> The proposed solution</a>
+      <a href="#why"><span class="num">03</span> Why Shawarma is beneficial</a>
+      <a href="#better"><span class="num">04</span> Better than existing alternatives</a>
+      <a href="#tech"><span class="num">05</span> The technology</a>
+      <a href="#trust"><span class="num">06</span> Trust, safety, privacy, fairness</a>
+      <a href="#usecase"><span class="num">07</span> A festival shift</a>
+      <a href="#business"><span class="num">08</span> Business and partnership model</a>
+      <a href="#pilot"><span class="num">09</span> Pilot plan</a>
+      <a href="#risks"><span class="num">10</span> Risks and mitigations</a>
+      <a href="#credible"><span class="num">11</span> What it can and cannot claim</a>
+      <a href="#now"><span class="num">12</span> Why now, why Al Dhafra</a>
+      <a href="#edge"><span class="num">13</span> The advantage in a sentence</a>
+      <a href="#future"><span class="num">14</span> Future development</a>
+      <a href="#conclusion"><span class="num">15</span> Conclusion</a>
+      <a href="#passport"><span class="num">A–C</span> Appendices and questions</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUMMARY ============ -->
+<section class="bone" id="summary">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">§</span>
+      <div>
+        <span class="kicker">Start here</span>
+        <h2>Executive summary</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="stack-sm">
+        <p style="font-size:1.1rem;font-weight:500;">Shawarma is a proposed voice-to-credential platform. Young adults speak about a shift. AI organises the account. A supervisor confirms the facts. The record stays useful after the event ends.</p>
+        <p>Seasonal events create real work: guest reception, queue guidance, ticketing, translation, logistics, teamwork. When the event ends, that value often disappears, because the worker leaves without a reliable record.</p>
+        <p>Shawarma closes that gap. A worker records a short voice note. On-device processing creates a draft with skill tags. A supervisor scans a one-time QR code and confirms the details. Confirmed records build a shareable Proof-of-Work Passport.</p>
+        <p>The proposition is not that a QR code or an AI model proves every ability. Shawarma combines three kinds of evidence: the worker's own account, AI-assisted sorting, and a human witness's confirmation.</p>
+      </div>
+
+      <div class="card-dark stack-sm">
+        <span class="num">Three questions decide the pilot</span>
+        <div>
+          <h3 style="margin-bottom:0.9rem;">The test</h3>
+          <ul class="bullets">
+            <li>Will supervisors actually confirm?</li>
+            <li>Will employers trust the result?</li>
+            <li>Can the system protect young workers' data?</li>
+          </ul>
+          <p class="small" style="margin-top:1rem;color:var(--fog);">Sections 4 to 9 answer each one.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout mt-lg">
+      <b>Strongest potential advantage:</b> Shawarma focuses on the gap between temporary work and the next hire. It captures evidence at the moment the work happens, including in low-connectivity settings, and makes it useful afterwards.
+    </div>
+  </div>
+</section>
+
+<!-- ============ ONE MINUTE ============ -->
+<section class="paper" id="minute">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">⏱</span>
+      <div>
+        <span class="kicker">The whole concept</span>
+        <h2>The idea in one minute</h2>
+      </div>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="step-top"><b>Speak</b><span>Stage 01</span></div>
+        <div class="step-body">
+          <p>After a shift, the worker records a short Arabic or English voice note. On-device processing extracts a draft description and skill tags.</p>
+        </div>
+        <div class="step-out">Creates → a structured shift record, saved locally</div>
+      </article>
+      <article class="step">
+        <div class="step-top"><b>Verify</b><span>Stage 02</span></div>
+        <div class="step-body">
+          <p>A supervisor or authorised witness scans a one-time QR code and confirms the shift and selected details.</p>
+        </div>
+        <div class="step-out">Creates → a timestamped human confirmation</div>
+      </article>
+      <article class="step">
+        <div class="step-top"><b>Share</b><span>Stage 03</span></div>
+        <div class="step-body">
+          <p>When online, records synchronise and organise into a worker-controlled profile or Proof-of-Work Passport.</p>
+        </div>
+        <div class="step-out">Creates → a shareable profile, CV and job links</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 PROBLEM ============ -->
+<section class="bone" id="problem">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">01</span>
+      <div>
+        <span class="kicker">The problem</span>
+        <h2>Experience can disappear when the event ends</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="stack-md">
+        <div>
+          <h3 style="margin-bottom:0.6rem;">Seasonal work creates real skills</h3>
+          <p>Guest reception, queue guidance, ticketing support, translation, customer service, logistics, stock coordination, basic administration, teamwork and problem-solving are meaningful workplace activities.</p>
+          <p>A young person who handles a busy check-in desk may practise skills that hotels, retail, customer operations, tourism and event services need.</p>
+          <p><strong>The issue is not a lack of experience. It is a lack of portable evidence.</strong></p>
+        </div>
+        <div class="callout">
+          A worker may remember what happened. A supervisor may remember that the worker was helpful. Neither memory becomes a clear, consistent record.
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="num" style="letter-spacing:0.18em;">Why the gap matters</span>
+        <ul class="bullets">
+          <li>Workers understate their experience because they cannot translate tasks into recognised skills.</li>
+          <li>Employers struggle to assess broad claims without examples or references.</li>
+          <li>Supervisors lack time to write individual letters after every shift.</li>
+          <li>Evidence is scattered across chats, paper notes, phones and memories.</li>
+          <li>Remote or temporary settings create connectivity and travel barriers.</li>
+        </ul>
+        <p class="small dim" style="margin-top:1.2rem;">These are problem statements for the pilot to test locally. The project must not claim that all seasonal workers lack records.</p>
+      </div>
+    </div>
+
+    <div class="stats mt-lg">
+      <div><b>3</b><span>Kinds of evidence combined</span></div>
+      <div><b>&lt;40s</b><span>Target time per confirmation</span></div>
+      <div><b>2</b><span>Languages: Arabic and English</span></div>
+      <div><b>0</b><span>Cost to workers for their own records</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 SOLUTION ============ -->
+<section class="paper" id="solution">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">02</span>
+      <div>
+        <span class="kicker">The solution</span>
+        <h2>A record created close to the work</h2>
+      </div>
+    </div>
+
+    <p style="font-size:1.05rem;margin-bottom:1.75rem;">Shawarma moves evidence capture to the end of a shift. The tasks are fresh. The supervisor may still be nearby. The worker explains the work in ordinary language, and the system helps organise it.</p>
+
+    <div class="grid g2">
+      <article class="card">
+        <span class="num">2.2 — Capture</span>
+        <h3>Speak: voice-first, offline-friendly</h3>
+        <p style="margin-bottom:0.9rem;">“I welcomed visitors, checked their booking details and explained the event schedule to guests who spoke English.”</p>
+        <p style="border-top:2px solid var(--ink);padding-top:0.9rem;">The app creates a concise draft: “Supported visitor reception, booking checks and bilingual event information.”</p>
+        <ul class="bullets" style="margin-top:1.1rem;">
+          <li>Offline-first: save locally, sync later.</li>
+          <li>Clear consent before the first recording.</li>
+          <li>Worker control: review, correct, delete.</li>
+          <li>Honest status: AI text stays a draft until confirmed.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <span class="num">2.3 — Confirmation</span>
+        <h3>Verify: a human step</h3>
+        <p style="margin-bottom:0.9rem;">The app generates a QR code for that shift. A supervisor scans it with a normal phone camera and sees a small, clear screen.</p>
+        <p>The supervisor confirms only what they can attest to: the shift, the date window, the role, and any skill evidence they saw.</p>
+        <ul class="bullets" style="margin-top:1.1rem;">
+          <li>One-time, short-lived tokens.</li>
+          <li>No self-verification.</li>
+          <li>Correction and dispute process.</li>
+          <li>Audit trail of changes.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <span class="num">2.4 — Sharing</span>
+        <h3>Share: a portable passport</h3>
+        <p>Confirmed records assemble into a profile the worker controls. It shows role, event, date range, tasks, skill tags, witness status and short examples.</p>
+        <p style="margin-top:0.8rem;">A CV export turns selected records into readable statements. A public link is optional, never the default. Share links can be revoked or set to expire.</p>
+      </article>
+
+      <article class="card-dark">
+        <span class="num">2.5 — Next steps</span>
+        <h3>Job discovery</h3>
+        <p>Relevant openings come from participating employers and trusted sources. A one-tap WhatsApp link opens a message for the worker to review and send.</p>
+        <p style="margin-top:0.8rem;">The passport is never disclosed automatically. Each match explains why it was suggested.</p>
+        <p class="small" style="margin-top:1rem;color:var(--fog);">First version: a small number of verified partners, not a large unmoderated feed.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 WHY ============ -->
+<section class="bone" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">03</span>
+      <div>
+        <span class="kicker">The benefit</span>
+        <h2>Why Shawarma is beneficial</h2>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      <article class="card">
+        <span class="num">For young workers</span>
+        <h3>Experience becomes visible</h3>
+        <ul class="bullets" style="margin-top:0.9rem;">
+          <li>A short shift becomes specific tasks and examples.</li>
+          <li>Voice capture reduces the writing barrier.</li>
+          <li>Evidence travels beyond the original event.</li>
+          <li>Workers choose what to share.</li>
+          <li>Offline capture works where data is weak.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="num">For employers</span>
+        <h3>Specific applications</h3>
+        <ul class="bullets" style="margin-top:0.9rem;">
+          <li>See what a candidate actually did.</li>
+          <li>A clear reference trail with a named witness.</li>
+          <li>Faster screening of relevant experience.</li>
+          <li>Transferable skills become visible.</li>
+          <li>One repeatable process, not letters per worker.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="num">For organisers</span>
+        <h3>A simple method</h3>
+        <ul class="bullets" style="margin-top:0.9rem;">
+          <li>Confirm work while the shift is fresh.</li>
+          <li>Consistent record of roles and completion.</li>
+          <li>Recognise workers who return next season.</li>
+          <li>Less repetitive administration.</li>
+          <li>A small incentive for the witness.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="grid g2 mt-lg">
+      <div class="statement">
+        <span class="label">A useful benefit</span>
+        <p>Confidence grounded in evidence.</p>
+      </div>
+      <div class="stack-md">
+        <p>Instead of saying “I am good with customers”, a candidate can show a verified example of welcoming visitors, answering questions or resolving a routine issue.</p>
+        <p>Shawarma is a supporting evidence tool. It does not replace interviews, reference checks, work trials or an employer's normal recruitment process.</p>
+        <div class="callout"><b>For Al Dhafra:</b> experience gained in one place becomes useful evidence when a worker applies somewhere else.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 COMPARISON ============ -->
+<section class="paper" id="better">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">04</span>
+      <div>
+        <span class="kicker">Comparison</span>
+        <h2>Better than the alternatives?</h2>
+      </div>
+    </div>
+
+    <p style="margin-bottom:1.75rem;">No responsible proposal claims Shawarma beats every CV platform, job board or credential service. The advantage is the specific workflow it connects.</p>
+
+    <div class="compare">
+      <div class="compare-row compare-head">
+        <div>Alternative</div>
+        <div>What it does well</div>
+        <div>The gap Shawarma targets</div>
+      </div>
+      <div class="compare-row">
+        <div>Traditional CV</div>
+        <div>Summarises experience in a familiar format.</div>
+        <div>Short-term tasks often go undescribed; no structured witness confirmation.</div>
+      </div>
+      <div class="compare-row">
+        <div>LinkedIn</div>
+        <div>Professional presence and connections.</div>
+        <div>Self-authored; does not capture and verify each shift at the point of work.</div>
+      </div>
+      <div class="compare-row">
+        <div>Job boards</div>
+        <div>Discover and apply for vacancies.</div>
+        <div>Focus on the vacancy, not on creating evidence of experience.</div>
+      </div>
+      <div class="compare-row">
+        <div>Paper reference</div>
+        <div>A meaningful human reference.</div>
+        <div>Slow, inconsistent, hard to collect after every short shift.</div>
+      </div>
+      <div class="compare-row">
+        <div>Certificates</div>
+        <div>Record completion of a course or assessment.</div>
+        <div>Record learning, not practical work done during a live event.</div>
+      </div>
+      <div class="compare-row">
+        <div>Voice-note app</div>
+        <div>Easy to record a personal account.</div>
+        <div>No skill structure, no witness link, no employer-readable profile.</div>
+      </div>
+      <div class="compare-row">
+        <div>Digital credential</div>
+        <div>Portable credentials with defined metadata.</div>
+        <div>Needs a formal issuer; Shawarma targets lightweight evidence capture.</div>
+      </div>
+    </div>
+
+    <div class="grid g3 mt-lg">
+      <div class="card"><span class="num">Differentiator 01</span><h3>Capture at work</h3><p>The record is made at the end of the shift, not months later.</p></div>
+      <div class="card"><span class="num">Differentiator 02</span><h3>Voice first</h3><p>Workers describe tasks naturally. AI organises the description.</p></div>
+      <div class="card"><span class="num">Differentiator 03</span><h3>Witness built in</h3><p>A supervisor confirms defined facts. That adds evidence beyond self-report.</p></div>
+    </div>
+
+    <div class="callout mt-md">
+      <b>The defensible claim:</b> Shawarma does not replace every platform. It creates the evidence those platforms expect a candidate to already have.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 TECH ============ -->
+<section class="bone" id="tech">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">05</span>
+      <div>
+        <span class="kicker">Technology</span>
+        <h2>How the tech supports the idea</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <article class="card">
+        <span class="num">5.1</span>
+        <h3>On-device AI, offline first</h3>
+        <p>Speech processing and language models create the draft. Raw audio is not sent to a cloud service during capture. Feasibility depends on the model, languages, memory, speed, licence and battery use.</p>
+        <p style="margin-top:0.8rem;">The flow saves the recording and the draft locally, marks the record as pending, and uploads it securely when the device reconnects. It must handle interrupted uploads and avoid duplicates.</p>
+      </article>
+
+      <article class="card">
+        <span class="num">5.2</span>
+        <h3>Arabic and English quality</h3>
+        <p>Bilingual support is central. Arabic speech technology must be tested across accents, dialects, noisy rooms and code-switching between Arabic and English.</p>
+        <p style="margin-top:0.8rem;">A readable transcript and editable skill tags are essential safeguards. One model will not perform equally for every speaker.</p>
+      </article>
+
+      <article class="card">
+        <span class="num">5.3</span>
+        <h3>QR verification</h3>
+        <p>A QR code opens a page. It is not proof by itself. The backend creates a cryptographically random, single-use token tied to one shift record. The token expires. The page shows only what the witness needs.</p>
+        <p style="margin-top:0.8rem;">Verification is stored on a secure server when online. A signed offline confirmation is a later phase.</p>
+      </article>
+
+      <article class="card-dark">
+        <span class="num">5.4 — Evidence labels</span>
+        <h3>Five clear states</h3>
+        <p>Labels stop the platform from overstating what a confirmation means. A witness-confirmed shift is not a licence, a qualification or a promise of performance.</p>
+        <p class="small" style="margin-top:1rem;color:var(--fog);">Self-reported → AI organised draft → Witness confirmed → Employer assessed.</p>
+      </article>
+    </div>
+
+    <div class="table-wrap mt-lg">
+      <table>
+        <thead>
+          <tr><th>Evidence status</th><th>Meaning</th><th>How it appears</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Worker recorded</td><td>The worker submitted a shift account.</td><td>Self-reported; not yet confirmed.</td></tr>
+          <tr><td>AI organised</td><td>The system suggested a clearer description and tags.</td><td>AI-assisted draft; reviewed by worker.</td></tr>
+          <tr><td>Witness confirmed</td><td>An authorised witness confirmed the details shown.</td><td>Witness-confirmed shift record.</td></tr>
+          <tr><td>Employer assessed</td><td>An employer used an interview or work sample.</td><td>Employer assessment, only if completed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 TRUST ============ -->
+<section class="paper" id="trust">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">06</span>
+      <div>
+        <span class="kicker">Non-negotiable</span>
+        <h2>Trust, safety, privacy and fairness</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <span class="num">6.1</span>
+        <h3>Data minimisation</h3>
+        <ul class="bullets" style="margin-top:0.9rem;">
+          <li>Collect only what a shift record needs.</li>
+          <li>No identity documents without a lawful need.</li>
+          <li>Raw audio deleted 30 days after capture.</li>
+          <li>No phone numbers, addresses or precise location on shared profiles.</li>
+          <li>Encryption in transit and at rest, plus access controls.</li>
+          <li>Witnesses see only the shift they confirm.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="num">6.2</span>
+        <h3>Consent and worker control</h3>
+        <ul class="bullets" style="margin-top:0.9rem;">
+          <li>Explain recording, AI and sharing in simple words first.</li>
+          <li>One clear consent step at capture.</li>
+          <li>Sharing is optional and previewed exactly.</li>
+          <li>Revoke links; request corrections.</li>
+          <li>No public exposure as the price of a shift or payment.</li>
+          <li>Guardian consent under 18.</li>
+          <li>A withdrawn shift is marked withdrawn, not erased.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid g2 mt-md">
+      <div class="card-dark">
+        <span class="num">6.3</span>
+        <h3>Fairness</h3>
+        <p>AI tags can be inaccurate or biased. A model may misread an accent or a noisy room. Workers edit tags. Employers see the evidence behind a tag, not an unexplained score. The product never ranks a young person's worth or rejects candidates automatically.</p>
+      </div>
+      <div class="callout" style="display:flex;align-items:center;">
+        <div>
+          <b>6.4 UAE legal review</b>
+          <p style="margin-top:0.6rem;font-weight:400;">Before a real pilot, the team must obtain UAE legal and data-protection review. This covers consent, retention, cross-border hosting, employment rules and site permissions.</p>
+          <p style="margin-top:0.6rem;font-weight:700;">This document is a concept proposal, not legal advice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 USE CASE ============ -->
+<section class="bone" id="usecase">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">07</span>
+      <div>
+        <span class="kicker">In practice</span>
+        <h2>A festival shift, step by step</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="stack-sm">
+        <p style="font-size:1.05rem;font-weight:500;">A young adult works at a visitor information booth during a seasonal event. They help guests find locations, explain the programme and assist visitors who speak other languages.</p>
+        <ol class="bullets" style="counter-reset:step;margin-top:0.75rem;">
+          <li>At the end of the shift, the worker records a short voice note.</li>
+          <li>The app drafts a summary of the work.</li>
+          <li>The worker removes anything inaccurate.</li>
+          <li>The app suggests skill tags: visitor assistance, customer communication, bilingual support, information handling.</li>
+          <li>The booth supervisor scans the QR code and confirms only observed tasks, in under a minute.</li>
+          <li>The record saves offline and synchronises later.</li>
+          <li>The worker shares the record with a customer-operations employer.</li>
+        </ol>
+      </div>
+
+      <div class="statement" style="display:flex;flex-direction:column;justify-content:space-between;gap:2rem;">
+        <span class="label">Result</span>
+        <p>The record does not guarantee a hire. It gives the employer a better starting point for an interview.</p>
+        <div style="border-top:2px solid var(--paper);padding-top:1rem;font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;">Example scenario · illustrative only</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 BUSINESS ============ -->
+<section class="paper" id="business">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">08</span>
+      <div>
+        <span class="kicker">Sustainability</span>
+        <h2>Business and partnership model</h2>
+      </div>
+    </div>
+
+    <p style="margin-bottom:1.75rem;">Shawarma is a partnership platform, not an app that asks young workers to pay to prove their experience. Workers keep free access to their own records.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Revenue model</th><th>How it works</th><th>Important safeguard</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Organiser licence</td><td>An organiser pays for shift-record and verification tools.</td><td>Workers never pay to access their own records.</td></tr>
+          <tr><td>Employer subscription</td><td>Employers pay for candidate evidence review tools.</td><td>No selling personal data; no unfair paywalls.</td></tr>
+          <tr><td>Staffing partner service</td><td>Workflow and reporting across multiple events.</td><td>Workers can export records if a partner leaves.</td></tr>
+          <tr><td>Social-impact partnership</td><td>A sponsor funds access for a defined youth programme.</td><td>Publish transparent impact measures.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g3 mt-lg">
+      <div class="card"><span class="num">Partner</span><h3>Event organisers</h3><p>They coordinate temporary roles and the busiest operation.</p></div>
+      <div class="card"><span class="num">Partner</span><h3>Staffing agencies</h3><p>They recruit event workers at volume.</p></div>
+      <div class="card"><span class="num">Partner</span><h3>Local employers</h3><p>Hospitality, retail, tourism, customer operations, administration.</p></div>
+    </div>
+
+    <div class="callout mt-md">
+      <b>Test, do not assume:</b> the pilot must measure willingness to pay. A small paid pilot or a written partner commitment is stronger evidence than a large market estimate.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 PILOT ============ -->
+<section class="bone" id="pilot">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">09</span>
+      <div>
+        <span class="kicker">Proof before scale</span>
+        <h2>Pilot plan</h2>
+      </div>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="step-top"><b>Discovery</b><span>Phase 1</span></div>
+        <div class="step-body"><p>Interview workers, supervisors, organisers and recruiters. Map current shift-record processes.</p></div>
+        <div class="step-out">Output: confirmed problem, agreed requirements</div>
+      </article>
+      <article class="step">
+        <div class="step-top"><b>Prototype</b><span>Phase 2</span></div>
+        <div class="step-body"><p>Build voice capture, editable AI draft, local storage, QR witness page and a basic passport.</p></div>
+        <div class="step-out">Output: one full workflow completed</div>
+      </article>
+      <article class="step">
+        <div class="step-top"><b>Field test</b><span>Phase 3</span></div>
+        <div class="step-body"><p>Test in noisy conditions, weak connectivity and Arabic/English use. Watch supervisors verify.</p></div>
+        <div class="step-out">Output: completion rate, time, errors</div>
+      </article>
+      <article class="step">
+        <div class="step-top"><b>Employer test</b><span>Phase 4</span></div>
+        <div class="step-body"><p>Ask recruiters to review anonymised passports against ordinary CV summaries.</p></div>
+        <div class="step-out">Output: comprehension and trust ratings</div>
+      </article>
+      <article class="step">
+        <div class="step-top"><b>Follow-up</b><span>Phase 5</span></div>
+        <div class="step-body"><p>Track whether workers use their records, and whether interviews or offers follow.</p></div>
+        <div class="step-out">Output: documented outcomes, with consent</div>
+      </article>
+    </div>
+
+    <div class="table-wrap mt-lg">
+      <table>
+        <thead>
+          <tr><th>Measure</th><th>Target</th><th>Why it matters</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Shifts recorded</td><td>70% of eligible shifts</td><td>Does the habit stick?</td></tr>
+          <tr><td>Shifts confirmed</td><td>60% of recorded shifts</td><td>Does the chain work?</td></tr>
+          <tr><td>Time to confirm</td><td>Under 40s, median</td><td>Is it light enough for a busy supervisor?</td></tr>
+          <tr><td>AI drafts accepted</td><td>70% or more with small edits</td><td>Is the AI any good?</td></tr>
+          <tr><td>Offline records synced</td><td>95% or more, no loss</td><td>Is the offline promise real?</td></tr>
+          <tr><td>Passport opened</td><td>30% of shared passports</td><td>Is it read?</td></tr>
+          <tr><td>Interviews that follow</td><td>20 or more</td><td>Does it lead to work?</td></tr>
+          <tr><td>Still using at week 4</td><td>50% of workers</td><td>Is it worth the effort?</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="small dim mt-md" style="max-width:70ch;">Pilot scope: one event season in Al Dhafra, 2 or 3 organisers, 150 to 250 young workers, 8 to 12 weeks. Downloads are not a measure. Interviews and hires are.</p>
+
+    <div class="grid g2 mt-lg">
+      <div class="card-dark">
+        <h3>9.2 The witness question</h3>
+        <p style="margin-bottom:0.9rem;">This is where the chain breaks. The witness is tired, busy and unpaid. Four fixes:</p>
+        <ul class="bullets">
+          <li>Reward the witness with a small incentive.</li>
+          <li>One tap, no app, no login.</li>
+          <li>Batch confirm a group on one screen.</li>
+          <li>Expire the code in 24 hours.</li>
+        </ul>
+        <p class="small" style="margin-top:1rem;color:var(--fog);">Target: 60 of every 100 shifts. Under 40 means rework before scale.</p>
+      </div>
+
+      <div class="card">
+        <h3>9.3 The employer question</h3>
+        <p style="margin-bottom:0.9rem;">Test with 10 to 15 hiring managers in hotels, retail and events. Show two candidate cards. Ask which one they would call first.</p>
+        <ul class="bullets">
+          <li>Which candidate would you call first?</li>
+          <li>What makes you doubt the passport?</li>
+          <li>What single detail would make you believe it?</li>
+        </ul>
+        <p style="margin-top:1rem;"><strong>Pass mark:</strong> 7 of 10 pick the passport, and their doubts can be answered by a product change.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 RISKS ============ -->
+<section class="paper" id="risks">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">10</span>
+      <div>
+        <span class="kicker">Honest limits</span>
+        <h2>Risks and mitigations</h2>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Risk</th><th>Why it matters</th><th>Mitigation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Witnesses do not confirm</td><td>No confirmation means no evidence.</td><td>Reward, one-tap flow, batch mode, 24h code.</td></tr>
+          <tr><td>Careless verification</td><td>A witness may confirm unseen tasks.</td><td>Defined scope, authorised witnesses, audit trail, spot checks.</td></tr>
+          <tr><td>Employers do not trust it</td><td>The passport has no hiring value.</td><td>Run the trust test first, then build to its result.</td></tr>
+          <tr><td>AI mistakes</td><td>Names, tasks or skills may be misheard.</td><td>Editable drafts, source context, no automatic certification.</td></tr>
+          <tr><td>QR misuse</td><td>A copied code could be reused.</td><td>One-time expiring tokens, server validation, identity controls.</td></tr>
+          <tr><td>Poor connectivity</td><td>Records may fail to sync or duplicate.</td><td>Local queue, retry logic, sync status, field testing.</td></tr>
+          <tr><td>Low supervisor adoption</td><td>A slow process is ignored on a busy shift.</td><td>Co-design, keep it short, test with real supervisors.</td></tr>
+          <tr><td>Privacy incident</td><td>Loss of trust, legal risk, harm to young workers.</td><td>Section 6 rules, data kept in-country where required.</td></tr>
+          <tr><td>Seen as a chore</td><td>Low use and a thin record set.</td><td>60-second capture, clear payoff, visible value.</td></tr>
+          <tr><td>Weak job matching</td><td>Poor vacancies damage trust.</td><td>Verified partners only, explain every match.</td></tr>
+          <tr><td>Digital exclusion</td><td>Some workers lack a compatible phone.</td><td>Assisted capture, organiser devices, never phone-dependent.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 CREDIBLE ============ -->
+<section class="bone" id="credible">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">11</span>
+      <div>
+        <span class="kicker">Credibility</span>
+        <h2>What it can claim. What it cannot.</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <span class="num" style="letter-spacing:0.18em;">Responsible claims</span>
+        <ul class="bullets">
+          <li>Designed to reduce the effort of recording short-term work.</li>
+          <li>Can organise worker descriptions into editable skill evidence.</li>
+          <li>Can add a human confirmation step for specific details.</li>
+          <li>Designed to capture offline and sync later, subject to testing.</li>
+          <li>May help employers review concrete examples.</li>
+        </ul>
+      </div>
+
+      <div class="card-dark">
+        <span class="num" style="letter-spacing:0.18em;">Claims that need proof</span>
+        <ul class="bullets">
+          <li>That it has already helped a set number of young people find jobs.</li>
+          <li>That every verification takes a fixed number of seconds.</li>
+          <li>That the AI recognises every Arabic dialect.</li>
+          <li>That every employer will accept the passport.</li>
+          <li>That the system is legally compliant or fully secure without review.</li>
+          <li>That it is the first or only product of its kind.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout mt-md"><b>Rule:</b> keep a clear line between current capability, proposed feature and future ambition.</div>
+  </div>
+</section>
+
+<!-- ============ 12/13 NOW & EDGE ============ -->
+<section class="paper" id="now">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">12</span>
+      <div>
+        <span class="kicker">Context</span>
+        <h2>Why now, and why Al Dhafra?</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="stack-sm">
+        <p>Al Dhafra gives the project a focused place to test the idea. Seasonal events create temporary roles. Connectivity varies. The experience gained is relevant to employers elsewhere in the UAE.</p>
+        <p>Starting in one region gives the team a defined user group and a practical setting to observe the whole process. If the model works, it can be adapted for other festivals, exhibitions, tourism operations and sports events.</p>
+        <p><strong>Expansion must follow evidence of adoption and employer value. It must not come first.</strong></p>
+      </div>
+      <div class="statement" id="edge">
+        <span class="label">Section 13 · The advantage in one sentence</span>
+        <p>Shawarma captures what a person actually did during a temporary shift, connects it to a human witness, and keeps it useful after the event.</p>
+      </div>
+    </div>
+
+    <div class="grid g3 mt-lg">
+      <div class="card"><span class="num">13.1</span><h3>Where the advantage lives</h3><p>Trusted organiser relationships, a consistent verification standard, employer acceptance, strong bilingual UX and a reliable network of openings. The QR code alone is copyable.</p></div>
+      <div class="card"><span class="num">13.2</span><h3>It complements tools</h3><p>A worker still uses LinkedIn, a CV, a job board or a certificate. Shawarma feeds structured evidence into them. No system has to be dropped.</p></div>
+      <div class="card-dark" id="future"><span class="num">14 · Future</span><h3>What comes later</h3><ul class="bullets" style="margin-top:0.8rem;"><li>Employer dashboards</li><li>Multiple witness roles</li><li>Training pathways</li><li>Portable credential standards</li><li>Accessibility and assisted onboarding</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15 CONCLUSION ============ -->
+<section class="inkblock" id="conclusion">
+  <div class="wrap">
+    <span class="label" style="color:var(--fog);">15 — Conclusion</span>
+    <h2 style="margin:1rem 0 1.5rem;max-width:26ch;">Turn a short shift into a lasting opportunity</h2>
+    <div class="grid g2">
+      <div class="stack-sm">
+        <p style="font-size:1.05rem;">A temporary job should not become a forgotten line in someone's memory. A young worker spends a day welcoming visitors, solving problems, translating information and keeping an event running.</p>
+        <p>Shawarma is a straightforward bridge between the work and the next opportunity.</p>
+      </div>
+      <div class="stack-sm" style="border-left:3px solid var(--paper);padding-left:1.5rem;">
+        <p>The value is not that technology turns every shift into a qualification. It is that real experience becomes easier to capture, easier to understand and easier to carry forward.</p>
+        <p><strong>Capture it. Verify it. Carry it forward.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPENDIX A ============ -->
+<section class="bone" id="passport">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">A</span>
+      <div>
+        <span class="kicker">Appendix A</span>
+        <h2>Sample Proof-of-Work Passport</h2>
+      </div>
+    </div>
+
+    <div class="passport">
+      <div class="passport-head">
+        <b>Proof-of-Work Passport</b>
+        <span>Witness confirmed</span>
+      </div>
+      <dl class="passport-rows">
+        <div class="passport-row"><dt>Role</dt><dd>Visitor information assistant</dd></div>
+        <div class="passport-row"><dt>Context</dt><dd>Seasonal public event in Al Dhafra</dd></div>
+        <div class="passport-row"><dt>Tasks</dt><dd>Welcomed visitors, answered programme questions and explained directions.</dd></div>
+        <div class="passport-row"><dt>Skill tags</dt><dd>Customer service; communication; visitor assistance; teamwork</dd></div>
+        <div class="passport-row"><dt>Evidence source</dt><dd>Worker voice account, reviewed and edited by the worker</dd></div>
+        <div class="passport-row"><dt>Verification</dt><dd>Shift details confirmed by an authorised booth supervisor</dd></div>
+        <div class="passport-row"><dt>Verification scope</dt><dd>Supervisor confirmed the shift and the tasks they directly observed</dd></div>
+        <div class="passport-row"><dt>Witness contact</dt><dd>Name and role shown; contact only with the witness's permission</dd></div>
+        <div class="passport-row"><dt>Status</dt><dd>Witness-confirmed shift record</dd></div>
+        <div class="passport-row"><dt>Sharing</dt><dd>Worker-selected link; access can be limited or revoked</dd></div>
+      </dl>
+    </div>
+
+    <p class="small dim mt-md">This is an illustrative example. It is not a real worker record, and it is not evidence that a pilot has taken place.</p>
+
+    <!-- APPENDIX B -->
+    <div class="section-head mt-lg" style="margin-bottom:1.5rem;">
+      <span class="num">B</span>
+      <div>
+        <span class="kicker">Appendix B</span>
+        <h2>Questions judges may ask</h2>
+      </div>
+    </div>
+
+    <div class="faq">
+      <details>
+        <summary>How is this different from LinkedIn?</summary>
+        <div class="answer">LinkedIn is a professional networking and profile platform. Shawarma creates structured evidence at the end of a temporary shift and attaches a defined witness confirmation. The record can then be used on LinkedIn or in a CV.</div>
+      </details>
+      <details>
+        <summary>Can a worker fake a shift?</summary>
+        <div class="answer">No system removes fraud entirely. Shawarma reduces risk with authorised witnesses, one-time expiring QR tokens, audit trails and a clear scope for each confirmation. The record must never be described as impossible to fake.</div>
+      </details>
+      <details>
+        <summary>What if there is no internet?</summary>
+        <div class="answer">The worker can record and save the shift locally if the device has the needed offline components. The record is queued for secure synchronisation later. Offline witness verification needs a separate workflow, built and tested before it is promised.</div>
+      </details>
+      <details>
+        <summary>Does AI decide whether someone has a skill?</summary>
+        <div class="answer">No. AI suggests tags based on the worker's account. The worker reviews the draft, and a witness confirms only what they saw. Employers make their own assessment.</div>
+      </details>
+      <details>
+        <summary>Will this guarantee a job?</summary>
+        <div class="answer">No. It improves the quality and portability of evidence. Hiring still depends on vacancies, qualifications, interviews and suitability.</div>
+      </details>
+      <details>
+        <summary>Who pays?</summary>
+        <div class="answer">Possible customers include event organisers, staffing partners and employers. The pilot tests which partners see enough value to fund the service. Workers' access to their own records stays free or very low cost.</div>
+      </details>
+      <details>
+        <summary>What is the biggest risk?</summary>
+        <div class="answer">Adoption. The system works only if workers find it easy, supervisors are willing to confirm and employers find the evidence useful. The pilot measures all three, with a pass mark for each.</div>
+      </details>
+      <details>
+        <summary>What happens if a supervisor never confirms?</summary>
+        <div class="answer">The worker still keeps their own record, marked as self-reported. The service shows the difference clearly and never presents self-reported shifts as verified.</div>
+      </details>
+    </div>
+
+    <!-- APPENDIX C -->
+    <div class="section-head mt-lg" style="margin-bottom:1.5rem;">
+      <span class="num">C</span>
+      <div>
+        <span class="kicker">Appendix C</span>
+        <h2>One-line positioning</h2>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card"><span class="num">For workers</span><h3>Your shift happened</h3><p>Your skills should not disappear when it ends.</p></div>
+      <div class="card"><span class="num">For employers</span><h3>See the evidence</h3><p>Concrete, witness-confirmed examples of what a candidate has done.</p></div>
+      <div class="card"><span class="num">For organisers</span><h3>Help them carry it</h3><p>Help seasonal workers carry their experience into the next opportunity.</p></div>
+      <div class="card"><span class="num">For the region</span><h3>Connect the seasons</h3><p>Connect seasonal work experience to year-round employability.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NOTE + LICENSE ============ -->
+<section class="paper" id="note">
+  <div class="wrap">
+    <div class="grid g2">
+      <div>
+        <span class="label">Document note</span>
+        <h3 style="margin:0.8rem 0 1rem;">A strategic proposal, not market research</h3>
+        <p>This document develops the concept supplied by the project proposer. It is not market research, a technical audit, a legal opinion or evidence of completed pilot results. Competitor descriptions are high-level category comparisons.</p>
+        <p>Before external publication, check local workforce figures, partner commitments, technical claims, applicable laws and the licensing of the chosen AI parts.</p>
+      </div>
+      <div class="card">
+        <span class="label">Licence and reuse</span>
+        <h3 style="margin:0.8rem 0 1rem;">Apache License 2.0</h3>
+        <ul class="bullets">
+          <li>Use, reproduce, modify, distribute and sublicense, subject to the licence conditions.</li>
+          <li>Include a copy of the licence and keep attribution notices.</li>
+          <li>Mark modified files with a prominent notice.</li>
+          <li>Provided “AS IS”, without warranties of any kind.</li>
+          <li>No general right to use names or trademarks.</li>
+        </ul>
+        <p class="small dim" style="margin-top:1rem;">This is a practical reading guide only. The Apache License text controls if there is any difference.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <span class="label">Shawarma (Sha)</span>
+        <div class="big">Speak.<br>Verify.<br>Share.</div>
+      </div>
+      <div>
+        <p>Do not let the value of a young person's work disappear when the event ends. Capture it. Verify it. Carry it forward.</p>
+        <p style="margin-top:0.75rem;">Concept document · December 2026 · Al Dhafra, UAE</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Strategic project proposal</span>
+      <span>Apache License 2.0</span>
+      <span>Not a pilot result</span>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <button class="dl-btn" type="button" data-download="">↓ Save this proposal as an HTML file</button>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body></html>
