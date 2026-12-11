@@ -43,7 +43,7 @@ export default function Home() {
 
             <div className="hero-media">
               <img
-                src="/hero.jpg"
+                src={`${import.meta.env.BASE_URL}hero.jpg`}
                 alt="Young event crew setting up an outdoor community event at golden hour"
               />
               <div className="hero-proof-card">
