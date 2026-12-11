@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Shifts from "./pages/Shifts";
@@ -7,13 +7,12 @@ import Verify from "./pages/Verify";
 import Passport from "./pages/Passport";
 import { StoreProvider } from "./store";
 
-// The app sits in a subfolder (app/), so the router must know that folder.
-const basename = window.location.pathname.replace(/index\.html$/, "").replace(/\/$/, "");
-
+// The app is static and GitHub Pages has no server to rewrite paths, so the
+// routes live after the hash. A shared or reloaded link always opens.
 export default function App() {
   return (
     <StoreProvider>
-      <BrowserRouter basename={basename}>
+      <HashRouter>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
@@ -24,7 +23,7 @@ export default function App() {
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </StoreProvider>
   );
 }
