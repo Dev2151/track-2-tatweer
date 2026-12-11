@@ -1,0 +1,180 @@
+import { useMemo, useState } from "react";
+import { Toast } from "../components/ui";
+import { AREAS, CATEGORIES } from "../data";
+import { formatDate, useStore } from "../store";
+
+export default function Shifts() {
+  const { shifts, appliedIds, apply, state } = useStore();
+  const [area, setArea] = useState<string>("All areas");
+  const [category, setCategory] = useState<string>("All types");
+  const [query, setQuery] = useState("");
+  const [toast, setToast] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return shifts.filter((s) => {
+      if (area !== "All areas" && s.area !== area) return false;
+      if (category !== "All types" && s.category !== category) return false;
+      if (!q) return true;
+      return `${s.role} ${s.event} ${s.skills.join(" ")} ${s.supervisor.org}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [shifts, area, category, query]);
+
+  const myCount = state.applications.length;
+
+  return (
+    <div className="page container">
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">Open shifts · December to February</p>
+          <h1 className="display page-title">Short shifts. Real skills.</h1>
+          <p className="lede">
+            Every shift has a named supervisor and a list of skills you can prove
+            afterwards. Pay is shown per hour.
+          </p>
+        </div>
+        <div className="page-badge">
+          <span className="mono">{String(myCount).padStart(2, "0")}</span>
+          <small>your shifts</small>
+        </div>
+      </div>
+
+      <div className="filters">
+        <label className="field search-field">
+          <span className="sr-only">Search shifts</span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search role, event or skill"
+          />
+        </label>
+        <label className="field">
+          <span>Area</span>
+          <select value={area} onChange={(e) => setArea(e.target.value)}>
+            <option>All areas</option>
+            {AREAS.map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Type</span>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option>All types</option>
+            {CATEGORIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <div className="filter-count">
+          <span className="mono">{filtered.length}</span> shown
+        </div>
+      </div>
+
+      <div className="shift-list">
+        {filtered.map((s) => {
+          const done = appliedIds.includes(s.id);
+          return (
+            <article className="card shift-card" key={s.id}>
+              <div className="shift-date">
+                <span className="shift-day">
+                  {formatDate(s.date).split(" ")[1]}
+                </span>
+                <span className="shift-month">
+                  {formatDate(s.date).split(" ")[2]}
+                </span>
+                <span className="tiny muted">{s.start}–{s.end}</span>
+              </div>
+
+              <div className="shift-body">
+                <div className="shift-top">
+                  <span className="tag">{s.category}</span>
+                  <span className="tiny muted">{s.slots} places</span>
+                </div>
+                <h3>{s.role}</h3>
+                <p className="shift-event">{s.event}</p>
+                <p className="shift-blurb">{s.blurb}</p>
+                <div className="skills">
+                  {s.skills.map((sk) => (
+                    <span className="skill-tag" key={sk}>
+                      {sk}
+                    </span>
+                  ))}
+                </div>
+                <div className="shift-supervisor">
+                  <span className="avatar avatar-sm">
+                    {s.supervisor.name
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </span>
+                  <span>
+                    <strong>{s.supervisor.name}</strong>
+                    <small>
+                      {s.supervisor.role} · {s.supervisor.org}
+                    </small>
+                  </span>
+                </div>
+              </div>
+
+              <div className="shift-side">
+                <div className="rate">
+                  <span className="mono">{s.rate}</span>
+                  <small>AED / hour</small>
+                </div>
+                <span className="tiny muted">{s.area}</span>
+                {done ? (
+                  <div className="applied-mark">
+                    {state.applications.find((a) => a.shiftId === s.id)?.status ===
+                    "completed" ? (
+                      <span className="status-chip done">Worked</span>
+                    ) : (
+                      <span className="status-chip">Applied</span>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      apply(s.id);
+                      setToast(`Applied to ${s.role}. Check My path.`);
+                    }}
+                  >
+                    Apply
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+        {filtered.length === 0 && (
+          <div className="empty-state card">
+            <h3>No shifts match these filters</h3>
+            <p>Clear the search or pick another area.</p>
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                setArea("All areas");
+                setCategory("All types");
+                setQuery("");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="notice">
+        <strong>How the record works:</strong> after you work a shift, the supervisor
+        gets a request to confirm what you did. That confirmation is what appears on
+        your passport.
+      </div>
+
+      {toast && <Toast message={toast} onDone={() => setToast("")} />}
+    </div>
+  );
+}

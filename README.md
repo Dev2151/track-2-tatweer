@@ -8,6 +8,10 @@ A hiring app for seasonal youth work in Al Dhafra, UAE. It turns short event shi
 - The idea: speak, verify, share.
 - The test: will supervisors confirm, and will employers trust the result?
 
+## The demo app
+
+The demo app is at `app/` and opens with no build step. Its source is in `demo-app/`. All data is sample data kept in the browser, and there is no server.
+
 ## Team
 
 - Dev2151, github.com/Dev2151

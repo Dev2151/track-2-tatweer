@@ -1,0 +1,297 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Toast, VerifiedBadge } from "../components/ui";
+import { formatDate, useStore } from "../store";
+import type { Level } from "../types";
+
+const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
+
+export default function Path() {
+  const { state, shifts, submitProof, verified } = useStore();
+  const completed = state.applications.filter((a) => a.status === "completed");
+  const completedShifts = completed
+    .map((a) => shifts.find((s) => s.id === a.shiftId))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+  const [shiftId, setShiftId] = useState(completedShifts[0]?.id ?? "");
+  const shift = shifts.find((s) => s.id === shiftId);
+  const [skill, setSkill] = useState(shift?.skills[0] ?? "");
+  const [level, setLevel] = useState<Level>("Worked alone");
+  const [statement, setStatement] = useState("");
+  const [listening, setListening] = useState(false);
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
+  const recRef = useRef<any>(null);
+
+  const myProofs = state.proofs.filter((p) => p.workerName === state.worker.name);
+
+  useEffect(() => {
+    if (shift) setSkill(shift.skills[0]);
+  }, [shiftId]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recRef.current?.stop();
+      } catch {
+        // ignore
+      }
+    };
+  }, []);
+
+  function toggleDictation() {
+    const SpeechRec =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setError("This browser cannot record speech. Type your statement instead.");
+      return;
+    }
+    if (listening) {
+      recRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.onresult = (e: any) => {
+      let text = "";
+      for (let i = e.resultIndex; i < e.results.length; i += 1) {
+        text += e.results[i][0].transcript;
+      }
+      setStatement((prev) => `${prev} ${text.trim()}`.trim());
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => {
+      setListening(false);
+      setError("Microphone was blocked. Type your statement instead.");
+    };
+    rec.start();
+    recRef.current = rec;
+    setListening(true);
+    setError("");
+  }
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!shift || !skill) return;
+    if (statement.trim().length < 20) {
+      setError("Add one more detail. About 20 words is enough.");
+      return;
+    }
+    submitProof({ shiftId, skill, statement: statement.trim(), level });
+    setStatement("");
+    setError("");
+    setToast("Proof sent to the supervisor. You can follow it below.");
+  }
+
+  return (
+    <div className="page container">
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">My path</p>
+          <h1 className="display page-title">Say what you did.</h1>
+          <p className="lede">
+            Pick a shift you worked, say what you handled, and send it to the supervisor
+            who saw you.
+          </p>
+        </div>
+        <Link to="/passport" className="btn btn-ghost">
+          Open passport
+        </Link>
+      </div>
+
+      <div className="path-grid">
+        <section className="card form-card">
+          <div className="card-head">
+            <h2>New proof</h2>
+            <span className="tiny muted">
+              {completedShifts.length} completed shift
+              {completedShifts.length === 1 ? "" : "s"} available
+            </span>
+          </div>
+
+          <form onSubmit={onSubmit}>
+            <label className="field block">
+              <span>Shift you worked</span>
+              <select value={shiftId} onChange={(e) => setShiftId(e.target.value)}>
+                {completedShifts.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.role} · {formatDate(s.date)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {shift && (
+              <p className="form-context">
+                {shift.event} · supervisor {shift.supervisor.name}
+              </p>
+            )}
+
+            <div className="field block">
+              <span>Skill to prove</span>
+              <div className="chip-row">
+                {shift?.skills.map((sk) => (
+                  <button
+                    type="button"
+                    key={sk}
+                    className={sk === skill ? "chip selected" : "chip"}
+                    onClick={() => setSkill(sk)}
+                  >
+                    {sk}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="field block">
+              <span>What you did</span>
+              <textarea
+                rows={5}
+                value={statement}
+                onChange={(e) => setStatement(e.target.value)}
+                placeholder="One task and one moment you handled. For example: I set up twelve tables before gates opened. When the shade cloth tore, I found tape and fixed it before the first family arrived."
+              />
+              <div className="field-foot">
+                <span className="tiny muted">{statement.trim().split(/\s+/).filter(Boolean).length} words</span>
+                <button
+                  type="button"
+                  className={listening ? "mic-button listening" : "mic-button"}
+                  onClick={toggleDictation}
+                >
+                  {listening ? "● Stop recording" : "◉ Speak it"}
+                </button>
+              </div>
+            </div>
+
+            <div className="field block">
+              <span>Your level on this skill</span>
+              <div className="radio-row">
+                {LEVELS.map((l) => (
+                  <label key={l} className={level === l ? "radio selected" : "radio"}>
+                    <input
+                      type="radio"
+                      name="level"
+                      checked={level === l}
+                      onChange={() => setLevel(l)}
+                    />
+                    {l}
+                  </label>
+                ))}
+              </div>
+              <p className="tiny muted">
+                The supervisor can change this when they confirm.
+              </p>
+            </div>
+
+            {error && <p className="form-error">{error}</p>}
+
+            <button type="submit" className="btn btn-primary" disabled={!shift}>
+              Send to supervisor
+            </button>
+          </form>
+        </section>
+
+        <aside className="path-side">
+          <div className="card">
+            <h3>Your proof queue</h3>
+            <div className="queue">
+              {myProofs.length === 0 && (
+                <p className="muted small">
+                  No proofs yet. Add your first one on the left.
+                </p>
+              )}
+              {myProofs.map((p) => {
+                const sh = shifts.find((s) => s.id === p.shiftId);
+                return (
+                  <div className="queue-item" key={p.id}>
+                    <div>
+                      <strong>{p.skill}</strong>
+                      <small>
+                        {sh?.role} · {formatDate(p.createdAt)}
+                      </small>
+                    </div>
+                    {p.status === "confirmed" ? (
+                      <VerifiedBadge />
+                    ) : p.status === "pending" ? (
+                      <span className="pending-badge">Pending</span>
+                    ) : (
+                      <span className="status-chip muted">Declined</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="card">
+            <h3>Confirmed skills</h3>
+            {verified.length === 0 ? (
+              <p className="muted small">No confirmed skills yet.</p>
+            ) : (
+              <ul className="mini-list">
+                {verified.map((p) => (
+                  <li key={p.id}>
+                    <span className="check">■</span>
+                    <span>
+                      <strong>{p.skill}</strong>
+                      <small>
+                        {p.supervisor.name} · {p.level}
+                      </small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link to="/passport" className="text-link">
+              View the full passport →
+            </Link>
+          </div>
+
+          <div className="tip-card">
+            <h4>A good statement</h4>
+            <p>
+              Name the task, the number and the moment you decided something. Keep it
+              under a minute. The supervisor only needs to recognise the work.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <section className="section-sm">
+        <h2 className="sub-title">Shifts you worked</h2>
+        <div className="grid two">
+          {completedShifts.map((s) => (
+            <div className="card worked-card" key={s.id}>
+              <span className="tag">{s.category}</span>
+              <h3>{s.role}</h3>
+              <p className="muted small">
+                {s.event} · {formatDate(s.date)} · {s.area}
+              </p>
+              <div className="skills">
+                {s.skills.map((sk) => (
+                  <span className="skill-tag" key={sk}>
+                    {sk}
+                  </span>
+                ))}
+              </div>
+              <button
+                className="link-button"
+                onClick={() => {
+                  setShiftId(s.id);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                Use this shift in a proof →
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {toast && <Toast message={toast} onDone={() => setToast("")} />}
+    </div>
+  );
+}

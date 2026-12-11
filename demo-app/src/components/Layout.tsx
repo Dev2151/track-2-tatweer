@@ -1,0 +1,109 @@
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useStore } from "../store";
+
+const links = [
+  { to: "/shifts", label: "Find a shift" },
+  { to: "/path", label: "My path" },
+  { to: "/verify", label: "Verify" },
+  { to: "/passport", label: "Passport" },
+];
+
+export default function Layout() {
+  const location = useLocation();
+  const { verified, pending, reset } = useStore();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [location.pathname]);
+
+  return (
+    <div className="site">
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link to="/" className="brand" aria-label="Shawarma home">
+            <span className="brand-mark">S</span>
+            <span className="brand-text">
+              <strong>Shawarma</strong>
+              <small>Proof of skill · Al Dhafra</small>
+            </span>
+          </Link>
+          <nav className="nav" aria-label="Main">
+            {links.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+              >
+                {l.label}
+                {l.to === "/verify" && pending.length > 0 && (
+                  <span className="nav-count">{pending.length}</span>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+          <Link to="/path" className="btn btn-primary btn-sm header-cta">
+            Start a proof ↗
+          </Link>
+        </div>
+      </header>
+
+      <main>
+        <Outlet />
+      </main>
+
+      <footer className="footer">
+        <div className="container footer-grid">
+          <div>
+            <div className="brand footer-brand">
+              <span className="brand-mark">S</span>
+              <span className="brand-text">
+                <strong>Shawarma</strong>
+                <small>Proof of skill · Al Dhafra</small>
+              </span>
+            </div>
+            <p className="muted small">
+              Seasonal youth work in Al Dhafra, turned into a record that lasts.
+            </p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <Link to="/shifts">Find a shift</Link>
+            <Link to="/path">My path</Link>
+            <Link to="/verify">Supervisor inbox</Link>
+            <Link to="/passport">Shareable passport</Link>
+          </div>
+          <div>
+            <h4>The team</h4>
+            <a href="https://github.com/Dev2151" target="_blank" rel="noreferrer">
+              Dev2151
+            </a>
+            <a href="https://github.com/ehenyi-cpu" target="_blank" rel="noreferrer">
+              ehenyi-cpu
+            </a>
+            <span className="muted small">Apache 2.0 · 2026</span>
+          </div>
+          <div>
+            <h4>Demo</h4>
+            <p className="muted small">
+              All people, shifts and confirmations here are sample data. Your changes
+              stay in this browser.
+            </p>
+            <button
+              className="link-button"
+              onClick={() => {
+                reset();
+              }}
+            >
+              Reset demo data
+            </button>
+          </div>
+        </div>
+        <div className="container footer-note muted small">
+          Built from the Shawarma proposal. Speak it. A supervisor confirms it. An
+          employer trusts it.
+        </div>
+      </footer>
+    </div>
+  );
+}
