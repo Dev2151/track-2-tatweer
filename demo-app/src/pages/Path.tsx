@@ -5,7 +5,7 @@ import { formatDate, useStore } from "../store";
 import type { Level } from "../types";
 import { useLanguage } from "../language";
 import { extractProof } from "../extract";
-import { Whisper, type WhisperProgress } from "../whisper";
+import { Whisper, transcribeBlob, type WhisperProgress } from "../whisper";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
 
@@ -124,6 +124,21 @@ export default function Path() {
                 if (typeof p?.progress === "number") setWhisperProgress(p.progress);
               });
             }
+            // Load the model first so we can show a progress bar and fall back.
+            setWhisperStatus("loading");
+            setWhisperProgress(0);
+            try {
+              await whisperRef.current.load();
+            } catch (loadErr: any) {
+              // Fall back to the browser speech API.
+              whisperRef.current = null;
+              setUseLocal(false);
+              setWhisperStatus("");
+              setError("Local model failed to load. Switched to browser speech. Click Speak it again.");
+              return;
+            }
+            setWhisperStatus("transcribing");
+            setWhisperProgress(0);
             const text = await whisperRef.current.transcribe(
               blob,
               lang === "ar" ? "arabic" : "english",
@@ -162,6 +177,22 @@ export default function Path() {
     setError("");
     setToast("Proof sent to the supervisor. You can follow it below.");
   }
+
+  // Dev-only hook for testing Whisper with real audio files.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (window as any).__whisperTest = async (url: string, lang: string, model?: string) => {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      return transcribeBlob(blob, lang, (p) => {
+        // eslint-disable-next-line no-console
+        console.log("whisper progress", p);
+      }, model);
+    };
+    return () => {
+      delete (window as any).__whisperTest;
+    };
+  }, []);
 
   return (
     <div className="page container">
@@ -245,15 +276,38 @@ export default function Path() {
                   type="button"
                   className={listening ? "mic-button listening" : "mic-button"}
                   onClick={useLocal ? toggleLocalRecording : toggleDictation}
-                  disabled={whisperStatus === "transcribing"}
+                  disabled={whisperStatus === "loading" || whisperStatus === "transcribing"}
                 >
-                  {whisperStatus === "transcribing"
-                    ? `Transcribing… ${Math.round(whisperProgress)}%`
-                    : listening
-                      ? "● Stop recording"
-                      : "◉ Speak it"}
+                  {whisperStatus === "loading"
+                    ? `Loading model… ${Math.round(whisperProgress)}%`
+                    : whisperStatus === "transcribing"
+                      ? `Transcribing…`
+                      : listening
+                        ? "● Stop recording"
+                        : "◉ Speak it"}
                 </button>
               </div>
+              {(whisperStatus === "loading" || whisperStatus === "transcribing") ? (
+                <div
+                  className="whisper-progress"
+                  style={{
+                    width: "100%",
+                    height: "6px",
+                    border: "1px solid #000",
+                    marginTop: "0.4rem",
+                    background: "#fff",
+                  }}
+                >
+                  <div
+                    style={{
+                      height: "100%",
+                      width: (Math.max(2, whisperProgress)) + "%",
+                      background: "#000",
+                      transition: "width 0.2s",
+                    }}
+                  />
+                </div>
+              ) : null}
             </div>
 
             {extracted && (

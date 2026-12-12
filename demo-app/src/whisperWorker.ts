@@ -6,19 +6,21 @@ env.allowLocalModels = false;
 env.useBrowserCache = true;
 
 let transcriber: any = null;
+let loadedModel: string | null = null;
 
-async function load() {
-  if (transcriber) return;
-  transcriber = await pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+async function load(model: string) {
+  if (transcriber && loadedModel === model) return;
+  transcriber = await pipeline("automatic-speech-recognition", model, {
     progress_callback: (p: any) => {
       self.postMessage({ type: "progress", data: p });
     },
   });
+  loadedModel = model;
   self.postMessage({ type: "ready" });
 }
 
 async function transcribe(audio: Float32Array, language: string) {
-  if (!transcriber) await load();
+  if (!transcriber) await load("Xenova/whisper-tiny");
   const out = await transcriber(audio, {
     language,
     task: "transcribe",
@@ -33,7 +35,7 @@ self.onmessage = async (e: MessageEvent) => {
   const { type } = e.data || {};
   try {
     if (type === "load") {
-      await load();
+      await load(e.data.model || "Xenova/whisper-tiny");
     } else if (type === "transcribe") {
       await transcribe(e.data.audio, e.data.language || "english");
     }

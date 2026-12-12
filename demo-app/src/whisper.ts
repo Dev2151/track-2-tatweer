@@ -11,12 +11,16 @@ export class Whisper {
   private worker: Worker | null = null;
   private ready = false;
   private readyPromise: Promise<void> | null = null;
+  private loadResolve: ((v: void) => void) | null = null;
+  private loadReject: ((e: Error) => void) | null = null;
   private pending: ((text: string) => void) | null = null;
   private pendingReject: ((e: Error) => void) | null = null;
   private onProgress?: (p: WhisperProgress) => void;
+  private model: string;
 
-  constructor(onProgress?: (p: WhisperProgress) => void) {
+  constructor(onProgress?: (p: WhisperProgress) => void, model: string = "Xenova/whisper-tiny") {
     this.onProgress = onProgress;
+    this.model = model;
   }
 
   private ensureWorker(): Worker {
@@ -27,12 +31,24 @@ export class Whisper {
       if (type === "progress") this.onProgress?.(e.data.data);
       else if (type === "ready") {
         this.ready = true;
+        this.loadResolve?.();
+        this.loadResolve = null;
+        this.loadReject = null;
+      } else if (type === "error") {
+        const err = new Error(e.data.message);
+        if (this.loadReject) {
+          this.loadReject(err);
+          this.loadResolve = null;
+          this.loadReject = null;
+          this.readyPromise = null;
+        }
+        if (this.pendingReject) {
+          this.pendingReject(err);
+          this.pending = null;
+          this.pendingReject = null;
+        }
       } else if (type === "result") {
         this.pending?.(e.data.text);
-        this.pending = null;
-        this.pendingReject = null;
-      } else if (type === "error") {
-        this.pendingReject?.(new Error(e.data.message));
         this.pending = null;
         this.pendingReject = null;
       }
@@ -50,22 +66,17 @@ export class Whisper {
     if (this.readyPromise) return this.readyPromise;
     const w = this.ensureWorker();
     this.readyPromise = new Promise<void>((resolve, reject) => {
-      const check = () => {
-        if (this.ready) resolve();
-        else setTimeout(check, 200);
-      };
-      w.postMessage({ type: "load" });
-      // Resolve when ready flag flips (polled) or on error.
-      const timer = setInterval(() => {
-        if (this.ready) {
-          clearInterval(timer);
-          resolve();
-        }
-      }, 200);
+      this.loadResolve = resolve;
+      this.loadReject = reject;
+      w.postMessage({ type: "load", model: this.model });
       // Safety timeout: 5 minutes.
       setTimeout(() => {
-        clearInterval(timer);
-        if (!this.ready) reject(new Error("Whisper did not load in time."));
+        if (!this.ready) {
+          this.loadReject?.(new Error("Whisper did not load in time."));
+          this.loadResolve = null;
+          this.loadReject = null;
+          this.readyPromise = null;
+        }
       }, 300000);
     });
     return this.readyPromise;
@@ -87,6 +98,20 @@ export class Whisper {
     this.ready = false;
     this.readyPromise = null;
   }
+}
+
+// Convenience helper used by dev-only test hooks.
+export async function transcribeBlob(
+  blob: Blob,
+  lang: string,
+  onProgress?: (p: WhisperProgress) => void,
+  model: string = "Xenova/whisper-tiny",
+): Promise<string> {
+  const w = new Whisper(onProgress, model);
+  await w.load();
+  const text = await w.transcribe(blob, lang);
+  w.dispose();
+  return text;
 }
 
 // Decode any audio blob to 16 kHz mono Float32Array.
