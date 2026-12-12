@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useStore } from "../store";
+import { useLanguage } from "../language";
 
 const links = [
   { to: "/shifts", label: "Find a shift" },
@@ -12,6 +13,7 @@ const links = [
 export default function Layout() {
   const location = useLocation();
   const { verified, pending, reset } = useStore();
+  const { lang, setLang } = useLanguage();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -42,6 +44,14 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
+          <button
+            type="button"
+            className="lang-toggle"
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            aria-label="Switch language"
+          >
+            {lang === "ar" ? "English" : "العربية"}
+          </button>
           <Link to="/path" className="btn btn-primary btn-sm header-cta">
             Start a proof ↗
           </Link>

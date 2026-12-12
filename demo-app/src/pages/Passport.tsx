@@ -2,10 +2,23 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { formatLongDate, useStore } from "../store";
+import { useLanguage } from "../language";
+import { speak } from "../speech";
 
 export default function Passport() {
   const { state, verified, shiftById, pending } = useStore();
+  const { speechLang } = useLanguage();
   const [toast, setToast] = useState("");
+
+  function readAloud() {
+    const lines = [
+      `Passport for ${state.worker.name}.`,
+      `${verified.length} confirmed skills.`,
+      ...verified.map((p) => `${p.skill}. ${p.statement}`),
+    ];
+    const ok = speak(lines.join(" "), speechLang);
+    if (!ok) setToast("This browser cannot read aloud. Try Chrome or Edge.");
+  }
   const w = state.worker;
   const initials = w.name
     .split(" ")
@@ -33,6 +46,9 @@ export default function Passport() {
         <div className="head-actions">
           <button className="btn btn-ghost" onClick={share}>
             Copy link
+          </button>
+          <button className="btn btn-ghost" onClick={readAloud}>
+            Read aloud
           </button>
           <button className="btn btn-primary" onClick={() => window.print()}>
             Save as PDF

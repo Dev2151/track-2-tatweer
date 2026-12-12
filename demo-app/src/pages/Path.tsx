@@ -3,11 +3,15 @@ import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { formatDate, useStore } from "../store";
 import type { Level } from "../types";
+import { useLanguage } from "../language";
+import { extractProof } from "../extract";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
 
 export default function Path() {
   const { state, shifts, submitProof, verified } = useStore();
+  const { lang, speechLang } = useLanguage();
+  const [extracted, setExtracted] = useState<ReturnType<typeof extractProof> | null>(null);
   const completed = state.applications.filter((a) => a.status === "completed");
   const completedShifts = completed
     .map((a) => shifts.find((s) => s.id === a.shiftId))
@@ -52,7 +56,7 @@ export default function Path() {
       return;
     }
     const rec = new SpeechRec();
-    rec.lang = "en-US";
+    rec.lang = speechLang;
     rec.interimResults = false;
     rec.continuous = true;
     rec.onresult = (e: any) => {
@@ -62,7 +66,17 @@ export default function Path() {
       }
       setStatement((prev) => `${prev} ${text.trim()}`.trim());
     };
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      setListening(false);
+      // Turn the spoken text into a structured draft (skill, level).
+      setStatement((prev) => {
+        const draft = extractProof(prev, shift);
+        setExtracted(draft);
+        if (draft.skill) setSkill(draft.skill);
+        setLevel(draft.level);
+        return prev;
+      });
+    };
     rec.onerror = () => {
       setListening(false);
       setError("Microphone was blocked. Type your statement instead.");
@@ -165,6 +179,21 @@ export default function Path() {
                 </button>
               </div>
             </div>
+
+            {extracted && (
+              <div className="card" style={{ marginTop: "0.5rem" }}>
+                <p className="tiny muted" style={{ margin: 0 }}>
+                  Extracted from speech (voice to JSON):
+                </p>
+                <pre className="tiny" style={{ margin: "0.4rem 0 0", whiteSpace: "pre-wrap" }}>
+                  {JSON.stringify(
+                    { skill: extracted.skill, level: extracted.level, statement: extracted.statement },
+                    null,
+                    2,
+                  )}
+                </pre>
+              </div>
+            )}
 
             <div className="field block">
               <span>Your level on this skill</span>
