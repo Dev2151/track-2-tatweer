@@ -5,6 +5,7 @@ import { formatDate, useStore } from "../store";
 import type { Level } from "../types";
 import { useLanguage } from "../language";
 import { extractProof } from "../extract";
+import { Whisper, type WhisperProgress } from "../whisper";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
 
@@ -25,7 +26,13 @@ export default function Path() {
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const [useLocal, setUseLocal] = useState(false);
+  const [whisperStatus, setWhisperStatus] = useState("");
+  const [whisperProgress, setWhisperProgress] = useState(0);
   const recRef = useRef<any>(null);
+  const mediaRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const whisperRef = useRef<Whisper | null>(null);
 
   const myProofs = state.proofs.filter((p) => p.workerName === state.worker.name);
 
@@ -85,6 +92,62 @@ export default function Path() {
     recRef.current = rec;
     setListening(true);
     setError("");
+  }
+
+  function toggleLocalRecording() {
+    if (listening) {
+      mediaRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("This browser cannot record audio. Type your statement instead.");
+      return;
+    }
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        const mr = new MediaRecorder(stream);
+        chunksRef.current = [];
+        mr.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
+        };
+        mr.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(chunksRef.current, { type: mr.mimeType || "audio/webm" });
+          setListening(false);
+          setWhisperStatus("transcribing");
+          setError("");
+          try {
+            if (!whisperRef.current) {
+              whisperRef.current = new Whisper((p: WhisperProgress) => {
+                if (typeof p?.progress === "number") setWhisperProgress(p.progress);
+              });
+            }
+            const text = await whisperRef.current.transcribe(
+              blob,
+              lang === "ar" ? "arabic" : "english",
+            );
+            setStatement((prev) => `${prev} ${text}`.trim());
+            const draft = extractProof(text, shift);
+            setExtracted(draft);
+            if (draft.skill) setSkill(draft.skill);
+            setLevel(draft.level);
+          } catch (e: any) {
+            setError(e?.message || "Local model failed. Type your statement instead.");
+          } finally {
+            setWhisperStatus("");
+          }
+        };
+        mr.start();
+        mediaRef.current = mr;
+        setListening(true);
+        setError("");
+      })
+      .catch(() => {
+        setListening(false);
+        setError("Microphone was blocked. Type your statement instead.");
+      });
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -170,12 +233,25 @@ export default function Path() {
               />
               <div className="field-foot">
                 <span className="tiny muted">{statement.trim().split(/\s+/).filter(Boolean).length} words</span>
+                <label className="tiny" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                  <input
+                    type="checkbox"
+                    checked={useLocal}
+                    onChange={(e) => setUseLocal(e.target.checked)}
+                  />
+                  Use local model
+                </label>
                 <button
                   type="button"
                   className={listening ? "mic-button listening" : "mic-button"}
-                  onClick={toggleDictation}
+                  onClick={useLocal ? toggleLocalRecording : toggleDictation}
+                  disabled={whisperStatus === "transcribing"}
                 >
-                  {listening ? "● Stop recording" : "◉ Speak it"}
+                  {whisperStatus === "transcribing"
+                    ? `Transcribing… ${Math.round(whisperProgress)}%`
+                    : listening
+                      ? "● Stop recording"
+                      : "◉ Speak it"}
                 </button>
               </div>
             </div>
