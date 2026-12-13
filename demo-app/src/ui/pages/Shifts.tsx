@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Toast } from "../components/ui";
 import { formatDate } from "../format";
 import { useApp } from "../useApp";
@@ -76,6 +77,26 @@ export default function Shifts() {
         <div className="filter-count">
           <span className="mono">{filtered.length}</span> shown
         </div>
+      </div>
+
+      <div className="cat-pills" aria-label="Shift types">
+        <button
+          type="button"
+          className={category === "All types" ? "cat-pill active" : "cat-pill"}
+          onClick={() => setCategory("All types")}
+        >
+          Popular
+        </button>
+        {categories.map((c) => (
+          <button
+            type="button"
+            key={c}
+            className={category === c ? "cat-pill active" : "cat-pill"}
+            onClick={() => setCategory(c)}
+          >
+            {c}
+          </button>
+        ))}
       </div>
 
       <div className="shift-list">
@@ -172,6 +193,15 @@ export default function Shifts() {
             </button>
           </div>
         )}
+      </div>
+
+      <div className="explore-bar">
+        <span>
+          Balance: <strong>{myCount} shifts</strong>
+        </span>
+        <Link to="/path" className="btn btn-buy btn-sm">
+          Market →
+        </Link>
       </div>
 
       <div className="notice">

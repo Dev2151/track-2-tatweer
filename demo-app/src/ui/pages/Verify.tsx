@@ -25,6 +25,17 @@ export default function Verify() {
   return (
     <div className="page container">
       <div className="supervisor-banner">
+        <div className="rocket-wrap" aria-hidden="true">
+          <svg viewBox="0 0 120 120" role="presentation">
+            <path d="M38 66 L22 90 L40 85 Z" fill="#10B981" />
+            <path d="M82 66 L98 90 L80 85 Z" fill="#10B981" />
+            <path d="M49 82 Q60 108 71 82 Z" fill="#F59E0B" />
+            <path d="M60 10 C78 30 84 54 82 78 L38 78 C36 54 42 30 60 10 Z" fill="#0057FF" />
+            <circle cx="60" cy="45" r="11" fill="#DBEAFE" />
+            <circle cx="60" cy="45" r="6" fill="#3B82F6" />
+            <rect x="38" y="70" width="44" height="8" fill="#1D4ED8" />
+          </svg>
+        </div>
         <div>
           <p className="eyebrow">Supervisor view</p>
           <h1 className="display page-title">One request. One tap.</h1>
