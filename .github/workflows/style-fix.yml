@@ -1,0 +1,82 @@
+name: One-off narrow-screen style fix
+
+on:
+  push:
+    paths:
+      - .github/workflows/style-fix.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Add the responsive rules
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sys
+
+          path = pathlib.Path("assets/style.css")
+          css = path.read_text()
+
+          def replace_once(old, new):
+              global css
+              if css.count(old) != 1:
+                  sys.exit("anchor not found exactly once: " + old[:60])
+              css = css.replace(old, new)
+
+          replace_once(
+              "h1 { font-size: clamp(3rem, 11vw, 8.5rem); }\n",
+              "h1 { font-size: clamp(3rem, 11vw, 8.5rem); overflow-wrap: anywhere; }\n"
+              "\n"
+              "@media (max-width: 380px) { h1 { font-size: clamp(2.4rem, 12vw, 8.5rem); } }\n",
+          )
+
+          replace_once(
+              ".section-head h2 { max-width: 22ch; }\n",
+              ".section-head h2 { max-width: 22ch; }\n"
+              "\n"
+              "/* A long word in a title must not push the page wider than the screen. */\n"
+              ".section-head > div { min-width: 0; }\n"
+              ".section-head h2 { overflow-wrap: anywhere; }\n",
+          )
+
+          anchor = "  a.repo-btn { margin-left: .4rem; padding: .5rem .55rem; font-size: .58rem; }\n}\n"
+          replace_once(
+              anchor,
+              anchor
+              + "\n"
+              "/* The bar holds a brand, two links and the save button. On a narrow phone they\n"
+              "   used to run past the right edge and make the whole page scroll sideways.\n"
+              "   Let the brand take its own row and the buttons wrap under it. */\n"
+              "@media (max-width: 640px) {\n"
+              "  html { scroll-padding-top: 124px; }\n"
+              "  section, div[id] { scroll-margin-top: 124px; }\n"
+              "  .topbar-inner { flex-wrap: wrap; }\n"
+              "  .brand { flex: 1 1 100%; padding-block: 0.6rem; }\n"
+              "  a.repo-btn { margin: 0 .45rem 0.5rem 0.6rem; }\n"
+              "  .dl-btn { margin: 0 0.6rem 0.5rem 0; }\n"
+              "}\n",
+          )
+
+          path.write_text(css)
+          print("style.css updated")
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/style-fix.yml
+          git add assets/style.css
+          git diff --cached --stat
+          git commit -m "Keep the proposal page inside the screen on phones"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
