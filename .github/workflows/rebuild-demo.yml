@@ -7,7 +7,6 @@ on:
   push:
     branches:
       - main
-      - finish-track-2
     paths:
       - "demo-app/**"
       - ".github/workflows/rebuild-demo.yml"
