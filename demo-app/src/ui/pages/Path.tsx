@@ -354,30 +354,17 @@ export default function Path() {
                 </button>
               </div>
               {(whisperStatus === "loading" || whisperStatus === "transcribing") ? (
-                <div
-                  className="whisper-progress"
-                  style={{
-                    width: "100%",
-                    height: "6px",
-                    border: "1px solid #000",
-                    marginTop: "0.4rem",
-                    background: "#fff",
-                  }}
-                >
+                <div className="whisper-progress" role="progressbar" aria-valuenow={Math.round(whisperProgress)} aria-valuemin={0} aria-valuemax={100}>
                   <div
-                    style={{
-                      height: "100%",
-                      width: (Math.max(2, whisperProgress)) + "%",
-                      background: "#000",
-                      transition: "width 0.2s",
-                    }}
+                    className="whisper-progress-bar"
+                    style={{ width: Math.max(2, whisperProgress) + "%" }}
                   />
                 </div>
               ) : null}
             </div>
 
             {extracted && (
-              <div className="card" style={{ marginTop: "0.5rem" }}>
+              <div className="card voice-json">
                 <p className="tiny muted" style={{ margin: 0 }}>
                   Extracted from speech (voice to JSON):
                 </p>
