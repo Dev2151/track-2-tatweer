@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./ui/App";
+import { initHoverFollow } from "./hoverFollow";
 import "./styles.css";
 
 // The only file that mounts a front end. Another front end replaces `./ui` and
@@ -10,3 +11,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <App />
   </React.StrictMode>,
 );
+
+initHoverFollow();

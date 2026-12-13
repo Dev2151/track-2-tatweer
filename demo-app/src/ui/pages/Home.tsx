@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { SectionHead, VerifiedBadge } from "../components/ui";
-import MouseEyes from "../components/MouseEyes";
 import { useApp } from "../useApp";
 
 const marqueeItems = [
@@ -46,12 +45,6 @@ export default function Home() {
                 <Link to="/shifts" className="dot" aria-label="Explore shifts" />
                 <Link to="/verify" className="dot" aria-label="Verify" />
               </nav>
-              <div style={{ marginTop: "1.2rem" }}>
-                <MouseEyes />
-                <p className="tiny muted" style={{ marginTop: "0.5rem" }}>
-                  Move the mouse. The eyes follow. Hover to straighten.
-                </p>
-              </div>
             </div>
 
             <div className="hero-media">
