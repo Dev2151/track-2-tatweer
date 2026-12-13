@@ -11,6 +11,10 @@ export default function Passport() {
   const myPending = state.proofs.filter(
     (p) => p.status === "pending" && p.workerName === state.worker.name,
   );
+  // The disputed count must match this worker's declined proofs, not a fixed 0.
+  const myDeclined = state.proofs.filter(
+    (p) => p.status === "declined" && p.workerName === state.worker.name,
+  );
 
   function readAloud() {
     const lines = [
@@ -99,7 +103,7 @@ export default function Passport() {
               <small>awaiting witness</small>
             </div>
             <div>
-              <strong>0</strong>
+              <strong>{myDeclined.length}</strong>
               <small>disputed</small>
             </div>
           </div>

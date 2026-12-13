@@ -23,6 +23,13 @@ export default function Path() {
   const [skill, setSkill] = useState(shift?.skills[0] ?? "");
   const [level, setLevel] = useState<Level>("Worked alone");
   const [statement, setStatement] = useState("");
+  // Keep the latest text in a ref too, so the speech callback reads it
+  // without writing state from inside a state updater.
+  const statementRef = useRef("");
+  function setText(value: string) {
+    statementRef.current = value;
+    setStatement(value);
+  }
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
@@ -73,6 +80,11 @@ export default function Path() {
     }
     if (listening) {
       recRef.current?.stop();
+      recRef.current = null;
+      // Stop any local recorder too, so the microphone always closes.
+      if (mediaRef.current && mediaRef.current.state !== "inactive") {
+        mediaRef.current.stop();
+      }
       setListening(false);
       return;
     }
@@ -85,20 +97,18 @@ export default function Path() {
       for (let i = e.resultIndex; i < e.results.length; i += 1) {
         text += e.results[i][0].transcript;
       }
-      setStatement((prev) => `${prev} ${text.trim()}`.trim());
+      setText(`${statementRef.current} ${text.trim()}`.trim());
     };
     rec.onend = () => {
       setListening(false);
       // Turn the spoken text into a structured draft (skill, level).
-      setStatement((prev) => {
-        // Silence must not overwrite the level the worker picked.
-        if (!prev.trim()) return prev;
-        const draft = extractProof(prev, shift);
-        setExtracted(draft);
-        if (draft.skill) setSkill(draft.skill);
-        setLevel(draft.level);
-        return prev;
-      });
+      // Silence must not overwrite the level the worker picked.
+      const prev = statementRef.current;
+      if (!prev.trim()) return;
+      const draft = extractProof(prev, shift);
+      setExtracted(draft);
+      if (draft.skill) setSkill(draft.skill);
+      setLevel(draft.level);
     };
     rec.onerror = () => {
       setListening(false);
@@ -113,6 +123,9 @@ export default function Path() {
   function toggleLocalRecording() {
     if (listening) {
       mediaRef.current?.stop();
+      // Close the browser speech recorder as well, if it is the active one.
+      recRef.current?.stop();
+      recRef.current = null;
       setListening(false);
       return;
     }
@@ -172,7 +185,7 @@ export default function Path() {
               setError("No speech was found. Try again or type your statement.");
               return;
             }
-            setStatement((prev) => `${prev} ${text}`.trim());
+            setText(`${statementRef.current} ${text}`.trim());
             const draft = extractProof(text, shift);
             setExtracted(draft);
             if (draft.skill) setSkill(draft.skill);
@@ -202,7 +215,7 @@ export default function Path() {
       return;
     }
     submitProof({ shiftId, skill, statement: statement.trim(), level });
-    setStatement("");
+    setText("");
     setExtracted(null);
     setError("");
     setToast("Proof sent to the supervisor. You can follow it below.");
@@ -289,7 +302,7 @@ export default function Path() {
               <textarea
                 rows={5}
                 value={statement}
-                onChange={(e) => setStatement(e.target.value)}
+                onChange={(e) => setText(e.target.value)}
                 placeholder="One task and one moment you handled. For example: I set up twelve tables before gates opened. When the shade cloth tore, I found tape and fixed it before the first family arrived."
               />
               <div className="field-foot">
@@ -298,6 +311,9 @@ export default function Path() {
                   <input
                     type="checkbox"
                     checked={useLocal}
+                    // A mode switch in the middle of a recording would leave
+                    // the other recorder running with the microphone open.
+                    disabled={listening || whisperStatus !== ""}
                     onChange={(e) => setUseLocal(e.target.checked)}
                   />
                   Use local model

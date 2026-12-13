@@ -19,6 +19,8 @@ function load(): State {
       const parsed = JSON.parse(raw) as State;
       if (
         parsed.worker &&
+        typeof parsed.worker.name === "string" &&
+        parsed.worker.name.trim() !== "" &&
         Array.isArray(parsed.applications) &&
         Array.isArray(parsed.proofs)
       ) {
