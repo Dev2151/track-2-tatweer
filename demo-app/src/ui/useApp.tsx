@@ -18,6 +18,7 @@ import type { Bootstrap, ExtractReply, Level, Passport } from "../api/types.ts";
 export interface AppApi {
   data: Bootstrap;
   apply: (shiftId: string) => Promise<void>;
+  markWorked: (shiftId: string) => Promise<void>;
   extract: (shiftId: string, transcript: string) => Promise<ExtractReply>;
   submitProof: (input: {
     shiftId: string;
@@ -102,6 +103,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [load],
   );
 
+  const markWorked = useCallback(
+    async (shiftId: string) => {
+      await endpoints.markShiftWorked(shiftId);
+      await load(true);
+    },
+    [load],
+  );
+
   const extract = useCallback(
     (shiftId: string, transcript: string) =>
       endpoints.extractFromTranscript(shiftId, transcript),
@@ -161,6 +170,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ? {
             data,
             apply,
+            markWorked,
             extract,
             submitProof,
             confirmProof,
@@ -174,6 +184,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       data,
       apply,
+      markWorked,
       extract,
       submitProof,
       confirmProof,

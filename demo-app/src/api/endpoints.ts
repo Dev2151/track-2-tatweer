@@ -20,6 +20,10 @@ export function applyToShift(shiftId: string): Promise<Application> {
   return api.post<Application>("/applications", { shiftId });
 }
 
+export function markShiftWorked(shiftId: string): Promise<Application> {
+  return api.post<Application>("/worked", { shiftId });
+}
+
 export function extractFromTranscript(
   shiftId: string,
   transcript: string,

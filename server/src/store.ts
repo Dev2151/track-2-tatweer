@@ -1,7 +1,9 @@
-// The server keeps one demo state and saves it to a JSON file, so a restart
-// does not lose changes. A broken, missing, or old-version file falls back
-// to the empty seed data, so a first visit starts with nothing filled in.
+// The server keeps demo state per browser session, so one visitor's clicks do
+// not pollute another visitor's view. Shares (passport links) stay global so a
+// link made on one device opens on another. A broken or missing file falls
+// back to the seed data.
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { seedState } from "./domain/data.ts";
@@ -12,57 +14,87 @@ import type { State } from "./domain/types.ts";
 export interface Share {
   token: string;
   createdAt: string;
-  // A snapshot taken when the link was made. The reader only reads it.
   passport: Passport;
 }
 
-interface Data {
+interface SessionData {
+  state: State;
+}
+
+interface FileData {
   version: number;
+  // Only the default ("shared") session is persisted, so restart keeps one
+  // clean demo state. Per-visitor sessions are in memory only.
   state: State;
   shares: Record<string, Share>;
 }
 
 export interface StoreOptions {
-  // Path of the JSON file. Use null to keep everything in memory (tests).
   file?: string | null;
   initial?: State;
+}
+
+const SESSION_STORE = new AsyncLocalStorage<string>();
+const DEFAULT_SESSION = "shared";
+
+export function currentSession(): string {
+  return SESSION_STORE.getStore() ?? DEFAULT_SESSION;
+}
+
+export function withSession<T>(id: string, fn: () => T): T {
+  return SESSION_STORE.run(id, fn);
 }
 
 function clone(state: State): State {
   return structuredClone(state);
 }
 
-function read(file: string): Data | null {
-  try {
-    const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<Data> | null;
-    if (!raw || typeof raw !== "object") return null;
-    // First-visit build: old saved data (with sample proofs filled in) is discarded.
-    if (raw.version !== 2) return null;
-    if (!raw.state || !Array.isArray(raw.state.proofs)) return null;
-    return {
-      version: 2,
-      state: raw.state,
-      shares: raw.shares && typeof raw.shares === "object" ? raw.shares : {},
-    };
-  } catch {
-    // No file yet, or a file that no longer matches. Start from the seed.
-    return null;
-  }
-}
-
 export function createStore(options: StoreOptions = {}) {
   const file = options.file ?? null;
-  let data: Data = read(file ?? "") ?? {
-    version: 2,
-    state: clone(options.initial ?? seedState),
-    shares: {},
-  };
+  const shares: Record<string, Share> = {};
+
+  // Load persisted state (default session only).
+  let persistedState: State | null = null;
+  if (file) {
+    try {
+      const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<FileData> | null;
+      if (raw && raw.version === 2 && raw.state && Array.isArray(raw.state.proofs)) {
+        persistedState = raw.state;
+        if (raw.shares && typeof raw.shares === "object") {
+          Object.assign(shares, raw.shares);
+        }
+      }
+    } catch {
+      // No file yet, or a file that no longer matches. Start from the seed.
+    }
+  }
+
+  const sessions = new Map<string, SessionData>();
+  sessions.set(DEFAULT_SESSION, {
+    state: clone(persistedState ?? options.initial ?? seedState),
+  });
+
+  function sessionData(): SessionData {
+    const id = currentSession();
+    let s = sessions.get(id);
+    if (!s) {
+      s = { state: clone(options.initial ?? seedState) };
+      sessions.set(id, s);
+    }
+    return s;
+  }
 
   function save() {
     if (!file) return;
+    // Persist only the default session, so visitors do not overwrite the file.
+    if (currentSession() !== DEFAULT_SESSION) return;
     try {
       mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, JSON.stringify(data, null, 2), "utf8");
+      writeFileSync(
+        file,
+        JSON.stringify({ version: 2, state: sessions.get(DEFAULT_SESSION)!.state, shares }, null, 2),
+        "utf8",
+      );
     } catch {
       // A read-only disk must not stop the API. The state stays in memory.
     }
@@ -70,25 +102,26 @@ export function createStore(options: StoreOptions = {}) {
 
   return {
     getState(): State {
-      return data.state;
+      return sessionData().state;
     },
     getShare(token: string): Share | undefined {
-      return data.shares[token];
+      return shares[token];
     },
     apply(action: Action): State {
-      data.state = reducer(data.state, action);
+      const s = sessionData();
+      s.state = reducer(s.state, action);
       save();
-      return data.state;
+      return s.state;
     },
     addShare(share: Share): void {
-      data.shares[share.token] = share;
+      shares[share.token] = share;
       save();
     },
     reset(): State {
-      data.state = clone(seedState);
-      data.shares = {};
+      const s = sessionData();
+      s.state = clone(seedState);
       save();
-      return data.state;
+      return s.state;
     },
   };
 }

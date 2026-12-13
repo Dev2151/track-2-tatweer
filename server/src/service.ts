@@ -136,6 +136,19 @@ export function applyToShift(store: Store, shiftId: unknown): State["application
   return state.applications[state.applications.length - 1];
 }
 
+export function markShiftWorked(store: Store, shiftId: unknown): State["applications"][number] {
+  const shift = shiftOr404(shiftId);
+  const state = store.getState();
+  const app = state.applications.find((a) => a.shiftId === shift.id);
+  if (!app) throw new HttpError(409, "You have not applied to this shift");
+  if (app.status === "completed") throw new HttpError(409, "This shift is already marked as worked");
+  const before = app.status;
+  const next = store.apply({ type: "markWorked", shiftId: shift.id, at: today() });
+  const updated = next.applications.find((a) => a.shiftId === shift.id)!;
+  if (updated.status === before) throw new HttpError(409, "Could not mark this shift as worked");
+  return updated;
+}
+
 export function setActingSupervisor(store: Store, name: unknown): string {
   const supervisor = supervisorOr400(name);
   store.apply({ type: "setActingSupervisor", name: supervisor.name });

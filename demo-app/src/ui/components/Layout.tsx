@@ -3,13 +3,14 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Toast } from "./ui";
 import { useApp } from "../useApp";
 import { useLanguage } from "../language";
+import { useT } from "../i18n";
 import { messageOf } from "../../api/client";
 
 const links = [
-  { to: "/shifts", label: "Find a shift" },
-  { to: "/path", label: "My path" },
-  { to: "/verify", label: "Verify" },
-  { to: "/passport", label: "Passport" },
+  { to: "/shifts", key: "findShift" as const },
+  { to: "/path", key: "navPath" as const },
+  { to: "/verify", key: "navVerify" as const },
+  { to: "/passport", key: "navPassport" as const },
 ];
 
 export default function Layout() {
@@ -18,6 +19,7 @@ export default function Layout() {
   const inbox = data.inbox;
   const [toast, setToast] = useState("");
   const { lang, setLang } = useLanguage();
+  const t = useT();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname]);
@@ -40,7 +42,7 @@ export default function Layout() {
                 to={l.to}
                 className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
               >
-                {l.label}
+                {t(l.key)}
                 {l.to === "/verify" && inbox.length > 0 && (
                   <span className="nav-count">{inbox.length}</span>
                 )}
@@ -56,7 +58,7 @@ export default function Layout() {
             {lang === "ar" ? "English" : "العربية"}
           </button>
           <Link to="/path" className="btn btn-primary btn-sm header-cta">
-            Start a proof ↗
+            {t("startProof")} ↗
           </Link>
         </div>
       </header>
@@ -76,7 +78,7 @@ export default function Layout() {
               </span>
             </div>
             <p className="muted small">
-              Seasonal youth work in Al Dhafra, turned into a record that lasts.
+              {t("promiseBody")}
             </p>
           </div>
           <div>
@@ -99,8 +101,7 @@ export default function Layout() {
           <div>
             <h4>Demo</h4>
             <p className="muted small">
-              All people, shifts and confirmations here are sample data. Your changes
-              are saved on the demo server.
+              {lang === "ar" ? "كل الأشخاص والورديات والتأكيدات هنا بيانات تجريبية. تُحفظ تغييراتك على خادم العرض." : "All people, shifts and confirmations here are sample data. Your changes are saved on the demo server."}
             </p>
             <button
               className="link-button"
@@ -112,7 +113,7 @@ export default function Layout() {
                   .catch((e) => setToast(messageOf(e)));
               }}
             >
-              Reset demo data
+              {t("resetDemo")}
             </button>
           </div>
         </div>

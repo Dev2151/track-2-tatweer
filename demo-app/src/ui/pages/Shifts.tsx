@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import { Toast } from "../components/ui";
 import { formatDate } from "../format";
 import { useApp } from "../useApp";
+import { useT } from "../i18n";
 import { messageOf } from "../../api/client";
 import { readSaved, saveText } from "../browserSave";
 
 export default function Shifts() {
-  const { data, apply } = useApp();
+  const { data, apply, markWorked } = useApp();
+  const t = useT();
   const { shifts, appliedIds, applications } = data;
   // The API is the source of the list, so read the filter choices from it.
   const areas = useMemo(() => [...new Set(shifts.map((s) => s.area))], [shifts]);
@@ -61,22 +63,22 @@ export default function Shifts() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search role, event or skill"
+            placeholder={t("searchPlaceholder")}
           />
         </label>
         <label className="field">
-          <span>Area</span>
+          <span>{t("area")}</span>
           <select value={area} onChange={(e) => setArea(e.target.value)}>
-            <option>All areas</option>
+            <option>{t("allAreas")}</option>
             {areas.map((a) => (
               <option key={a}>{a}</option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span>Type</span>
+          <span>{t("type")}</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option>All types</option>
+            <option>{t("allTypes")}</option>
             {categories.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -164,9 +166,21 @@ export default function Shifts() {
                   <div className="applied-mark">
                     {applications.find((a) => a.shiftId === s.id)?.status ===
                     "completed" ? (
-                      <span className="status-chip done">Worked</span>
+                      <span className="status-chip done">{t("worked")}</span>
                     ) : (
-                      <span className="status-chip">Applied</span>
+                      <>
+                        <span className="status-chip">{t("applied")}</span>
+                        <button
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => {
+                            void markWorked(s.id)
+                              .then(() => setToast(`Marked ${s.role} as worked. Now add proof on My path.`))
+                              .catch((e) => setToast(messageOf(e)));
+                          }}
+                        >
+                          {t("markWorked")}
+                        </button>
+                      </>
                     )}
                   </div>
                 ) : (
@@ -178,7 +192,7 @@ export default function Shifts() {
                         .catch((e) => setToast(messageOf(e)));
                     }}
                   >
-                    Apply
+                    {t("apply")}
                   </button>
                 )}
               </div>

@@ -4,6 +4,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { HttpError } from "./errors.ts";
 import * as service from "./service.ts";
+import { withSession } from "./store.ts";
 import type { Store } from "./store.ts";
 
 const MAX_BODY = 100 * 1024;
@@ -65,6 +66,7 @@ function route(ctx: Context, method: string, parts: string[]): unknown {
 
   if (method === "POST") {
     if (a === "applications") return service.applyToShift(ctx.store, ctx.body.shiftId);
+    if (a === "worked") return service.markShiftWorked(ctx.store, ctx.body.shiftId);
     if (a === "acting-supervisor") {
       return { actingSupervisor: service.setActingSupervisor(ctx.store, ctx.body.name) };
     }
@@ -104,7 +106,13 @@ export function createHandler(store: Store, options: { corsOrigin?: string } = {
       if (parts[0] !== "api") throw new HttpError(404, "The API starts at /api");
       const method = (req.method ?? "GET").toUpperCase();
       const body = method === "GET" ? {} : await readJson(req);
-      const out = await route({ store, body }, method, parts.slice(1));
+      const sessionId =
+        req.headers["x-session"]?.toString().trim() ||
+        url.searchParams.get("session")?.trim() ||
+        "shared";
+      const out = await withSession(sessionId, () =>
+        route({ store, body }, method, parts.slice(1)),
+      );
       sendJson(res, 200, out);
     } catch (error) {
       const status = error instanceof HttpError ? error.status : 500;

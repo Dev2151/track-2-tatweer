@@ -5,6 +5,7 @@ import type { Level, Proof, State, Supervisor } from "./types.ts";
 
 export type Action =
   | { type: "apply"; shiftId: string; at: string }
+  | { type: "markWorked"; shiftId: string; at: string }
   | { type: "submitProof"; proof: Proof }
   | {
       type: "confirmProof";
@@ -28,6 +29,17 @@ export function reducer(state: State, action: Action): State {
           ...state.applications,
           { shiftId: action.shiftId, status: "applied", appliedAt: action.at },
         ],
+      };
+    case "markWorked":
+      if (!state.applications.some((a) => a.shiftId === action.shiftId && a.status === "applied"))
+        return state;
+      return {
+        ...state,
+        applications: state.applications.map((a) =>
+          a.shiftId === action.shiftId && a.status === "applied"
+            ? { ...a, status: "completed" as const, appliedAt: a.appliedAt }
+            : a,
+        ),
       };
     case "submitProof":
       return { ...state, proofs: [action.proof, ...state.proofs] };

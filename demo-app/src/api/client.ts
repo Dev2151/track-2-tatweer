@@ -4,6 +4,27 @@
 
 const configured = import.meta.env.VITE_API_BASE?.trim();
 
+// A per-browser session id, so each visitor gets their own demo data.
+function sessionId(): string {
+  const key = "shawarma.session.v1";
+  let id = "";
+  try {
+    id = localStorage.getItem(key) || "";
+  } catch {
+    id = "";
+  }
+  if (!id) {
+    id = `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      localStorage.setItem(key, id);
+    } catch {
+      // Storage blocked; use the in-memory id for this page load only.
+    }
+  }
+  return id;
+}
+const SESSION_ID = sessionId();
+
 export const apiBase = configured && configured.length > 0
   ? configured.replace(/\/+$/, "")
   : "/api";
@@ -30,7 +51,10 @@ async function request<T>(method: "GET" | "POST", path: string, body?: unknown):
   try {
     response = await fetch(`${apiBase}${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: {
+        "X-Session": SESSION_ID,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
