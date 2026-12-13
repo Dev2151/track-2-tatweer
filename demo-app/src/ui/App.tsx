@@ -5,10 +5,7 @@ import Shifts from "./pages/Shifts";
 import Path from "./pages/Path";
 import Verify from "./pages/Verify";
 import Passport from "./pages/Passport";
-import { useState } from "react";
 import { AppProvider } from "./useApp";
-import BootScreen from "./components/BootScreen";
-import { hasThemeChoice, useThemeEffect } from "./theme";
 import { LanguageProvider } from "./language";
 
 // The React front end. It talks to the API in `src/api` and knows nothing else
@@ -18,11 +15,6 @@ import { LanguageProvider } from "./language";
 // The routes live after the hash, so a static host needs no path rewrite and a
 // shared or reloaded link always opens.
 export default function App() {
-  const [booted, setBooted] = useState(hasThemeChoice);
-  useThemeEffect();
-  if (!booted) {
-    return <BootScreen onPick={() => setBooted(true)} />;
-  }
   return (
     <AppProvider>
       <LanguageProvider>

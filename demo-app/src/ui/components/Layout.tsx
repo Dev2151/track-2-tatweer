@@ -4,7 +4,6 @@ import { Toast } from "./ui";
 import { useApp } from "../useApp";
 import { useLanguage } from "../language";
 import { messageOf } from "../../api/client";
-import { applyTheme, getTheme, saveTheme, type ThemeName } from "../theme";
 
 const links = [
   { to: "/shifts", label: "Find a shift" },
@@ -19,23 +18,12 @@ export default function Layout() {
   const inbox = data.inbox;
   const [toast, setToast] = useState("");
   const { lang, setLang } = useLanguage();
-  const [theme, setThemeState] = useState<ThemeName>(getTheme);
-
-  const chooseTheme = (name: ThemeName) => {
-    setThemeState(name);
-    saveTheme(name);
-  };
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname]);
 
   return (
-    <div className={`site theme-${theme}`}>
+    <div className="site">
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="brand" aria-label="Shawarma home">
@@ -59,32 +47,6 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="style-switch" role="group" aria-label="Style">
-            <button
-              type="button"
-              className="style-btn"
-              aria-pressed={theme === "neo"}
-              onClick={() => chooseTheme("neo")}
-            >
-              Neo-brutal
-            </button>
-            <button
-              type="button"
-              className="style-btn"
-              aria-pressed={theme === "pixel"}
-              onClick={() => chooseTheme("pixel")}
-            >
-              Pixel
-            </button>
-            <button
-              type="button"
-              className="style-btn"
-              aria-pressed={theme === "clay"}
-              onClick={() => chooseTheme("clay")}
-            >
-              Clay
-            </button>
-          </div>
           <button
             type="button"
             className="lang-toggle"
