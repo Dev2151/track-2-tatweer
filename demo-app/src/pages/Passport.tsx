@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { formatLongDate, useStore } from "../store";
-import { useLanguage } from "../language";
 import { speak } from "../speech";
 
 export default function Passport() {
-  const { state, verified, shiftById, pending } = useStore();
-  const { speechLang } = useLanguage();
+  const { state, verified, shiftById } = useStore();
   const [toast, setToast] = useState("");
+  // Only this worker's requests. Other workers' pending proofs must not count here.
+  const myPending = state.proofs.filter(
+    (p) => p.status === "pending" && p.workerName === state.worker.name,
+  );
 
   function readAloud() {
     const lines = [
@@ -16,7 +18,8 @@ export default function Passport() {
       `${verified.length} confirmed skills.`,
       ...verified.map((p) => `${p.skill}. ${p.statement}`),
     ];
-    const ok = speak(lines.join(" "), speechLang);
+    // The passport text is in English, so read it with an English voice.
+    const ok = speak(lines.join(" "), "en-US");
     if (!ok) setToast("This browser cannot read aloud. Try Chrome or Edge.");
   }
   const w = state.worker;
@@ -92,7 +95,7 @@ export default function Passport() {
               <small>confirmed skills</small>
             </div>
             <div>
-              <strong>{pending.length}</strong>
+              <strong>{myPending.length}</strong>
               <small>awaiting witness</small>
             </div>
             <div>

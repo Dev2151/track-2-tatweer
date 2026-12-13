@@ -10,14 +10,24 @@ import { seedState, shifts } from "./data";
 import type { Level, Proof, Shift, State } from "./types";
 
 const KEY = "shawarma.state.v1";
-const PENDING_TIME = "2026-12-11";
+
+// Today's date, so a new proof carries the day it was sent.
+function today(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as State;
-      if (parsed.worker && Array.isArray(parsed.proofs)) return parsed;
+      if (
+        parsed.worker &&
+        Array.isArray(parsed.applications) &&
+        Array.isArray(parsed.proofs)
+      ) {
+        return parsed;
+      }
     }
   } catch {
     // ignore a broken demo state
@@ -46,7 +56,7 @@ function reducer(state: State, action: Action): State {
         ...state,
         applications: [
           ...state.applications,
-          { shiftId: action.shiftId, status: "applied", appliedAt: PENDING_TIME },
+          { shiftId: action.shiftId, status: "applied", appliedAt: today() },
         ],
       };
     case "withdraw":
@@ -68,7 +78,7 @@ function reducer(state: State, action: Action): State {
                 status: "confirmed" as const,
                 level: action.level ?? p.level,
                 witnessNote: action.witnessNote || p.witnessNote,
-                confirmedAt: PENDING_TIME,
+                confirmedAt: today(),
               }
             : p,
         ),
@@ -142,7 +152,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             level,
             status: "pending",
             supervisor: shift.supervisor,
-            createdAt: PENDING_TIME,
+            createdAt: today(),
           },
         });
       },
