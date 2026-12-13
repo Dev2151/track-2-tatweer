@@ -1,0 +1,92 @@
+diff --git a/demo-app/src/store.tsx b/demo-app/src/store.tsx
+index 835e453..a2082d9 100644
+--- a/demo-app/src/store.tsx
++++ b/demo-app/src/store.tsx
+@@ -12,6 +12,14 @@ import type { Level, Proof, Shift, State } from "./types";
+ 
+ const KEY = "shawarma.state.v1";
+ 
++// Two proofs sent in the same millisecond must not share an id. A shared id
++// would give React a duplicate key and confirm or decline the wrong proof.
++let proofSeq = 0;
++function nextProofId() {
++  proofSeq += 1;
++  return `p-${Date.now()}-${proofSeq}`;
++}
++
+ function load(): State {
+   try {
+     const raw = localStorage.getItem(KEY);
+@@ -120,7 +128,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const [state, dispatch] = useReducer(reducer, undefined, load);
+ 
+   useEffect(() => {
+-    localStorage.setItem(KEY, JSON.stringify(state));
++    try {
++      localStorage.setItem(KEY, JSON.stringify(state));
++    } catch {
++      // Private mode or a full disk must not crash the demo.
++    }
+   }, [state]);
+ 
+   const value = useMemo<Store>(() => {
+@@ -141,7 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+         dispatch({
+           type: "submitProof",
+           proof: {
+-            id: `p-${Date.now()}`,
++            id: nextProofId(),
+             workerName: state.worker.name,
+             workerArea: state.worker.area,
+             shiftId,
+diff --git a/demo-app/src/styles.css b/demo-app/src/styles.css
+index 3901660..68a8f43 100644
+--- a/demo-app/src/styles.css
++++ b/demo-app/src/styles.css
+@@ -2291,6 +2291,46 @@ select {
+     padding: 0;
+   }
+   .passport-sheet {
++    border-color: #000;
++    box-shadow: none;
++  }
++  /* A browser drops dark backgrounds when it prints, so light text on the
++     black id panel would vanish. Print that panel as dark text on white. */
++  .passport-id {
++    background: #fff;
++    color: #000;
++    border-right: 2px solid #000;
++  }
++  .passport-id h2,
++  .passport-id strong,
++  .pid-person p,
++  .pid-tagline,
++  .pid-note p,
++  .pid-note .label,
++  .pid-counts small,
++  .pid-foot small {
++    color: #000;
++  }
++  .pid-note,
++  .pid-counts,
++  .pid-counts > div,
++  .pid-tagline {
++    border-color: #000;
++  }
++  .pid-top .small-mark {
++    background: #000;
++    color: #fff;
++    border-color: #000;
++  }
++  .pid-top .tiny {
++    color: #333;
++  }
++  /* The placeholder code is drawn with backgrounds, so it prints blank. */
++  .qr {
++    display: none;
++  }
++  .confirmed-card {
++    break-inside: avoid;
+     box-shadow: none;
+   }
+ }
