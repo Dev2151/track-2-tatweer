@@ -183,10 +183,6 @@ English screen:
 
 ![English screen](assets/screenshot-en.png)
 
-Arabic screen (RTL):
-
-![Arabic screen](assets/screenshot-ar.png)
-
 ## 11. Team and licence
 
 - Dev2151, github.com/Dev2151
