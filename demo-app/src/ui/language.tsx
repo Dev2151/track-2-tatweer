@@ -8,7 +8,7 @@ import {
 
 export type Lang = "en" | "ar";
 
-const KEY = "shawarma.lang";
+const KEY = "shawarma.lang.v2";
 
 interface LanguageContext {
   lang: Lang;

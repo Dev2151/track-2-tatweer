@@ -45,8 +45,11 @@ describe("API", () => {
     assert.equal(data.worker.name, "Mariam Al Hosani");
     assert.equal(data.shifts.length, 6);
     assert.equal(data.supervisors.length, 6);
-    assert.equal(data.verified.length, 2);
-    assert.equal(data.passport.skills.length, 2);
+    // First visit: nothing is pre-filled.
+    assert.equal(data.applications.length, 0);
+    assert.equal(data.completedShifts.length, 0);
+    assert.equal(data.verified.length, 0);
+    assert.equal(data.passport.skills.length, 0);
     assert.match(data.passportNumber, /^SHA-/);
     // The acting supervisor is Ali Al Marri, so his inbox is empty at the start.
     assert.equal(data.counts.inbox, 0);
@@ -113,7 +116,7 @@ describe("API", () => {
     const switched = await call("POST", "/acting-supervisor", { name: "Fatima Al Ketbi" });
     assert.equal(switched.status, 200);
     const inbox = await call("GET", "/inbox");
-    assert.equal(inbox.data.length, 2);
+    assert.equal(inbox.data.length, 1);
     assert.ok(inbox.data.some((p: { id: string }) => p.id === id));
 
     const confirmed = await call("POST", `/proofs/${id}/confirm`, {
@@ -128,7 +131,7 @@ describe("API", () => {
 
     // It now counts on the passport.
     const passport = await call("GET", "/passport");
-    assert.equal(passport.data.counts.confirmed, 3);
+    assert.equal(passport.data.counts.confirmed, 1);
     assert.equal(
       passport.data.skills.some((s: { skill: string }) => s.skill === "Guest welcome"),
       true,
@@ -176,7 +179,7 @@ describe("API", () => {
     assert.equal(shared.status, 200);
     assert.equal(shared.data.readOnly, true);
     assert.equal(shared.data.name, "Mariam Al Hosani");
-    assert.ok(shared.data.skills.length >= 2);
+    assert.equal(shared.data.skills.length, 1);
     assert.equal(shared.data.counts.pending, 0);
 
     const broken = await call("GET", "/shares/not-a-token");
@@ -193,7 +196,8 @@ describe("API", () => {
 
   it("resets the demo", async () => {
     const { data } = await call("POST", "/reset");
-    assert.equal(data.verified.length, 2);
+    assert.equal(data.verified.length, 0);
+    assert.equal(data.applications.length, 0);
     assert.equal(data.counts.inbox, 0);
     assert.equal(data.actingSupervisor, "Ali Al Marri");
   });

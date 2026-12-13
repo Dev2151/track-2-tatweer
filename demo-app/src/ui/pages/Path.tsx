@@ -18,7 +18,7 @@ export default function Path() {
 
   const [shiftId, setShiftId] = useState(completedShifts[0]?.id ?? "");
   const shift = shifts.find((s) => s.id === shiftId);
-  const [skill, setSkill] = useState(shift?.skills[0] ?? "");
+  const [skill, setSkill] = useState("");
   const [level, setLevel] = useState<Level>("Worked alone");
   const [statement, setStatement] = useState("");
   const statementRef = useRef("");
@@ -283,6 +283,7 @@ export default function Path() {
             <label className="field block">
               <span>Shift you worked</span>
               <select value={shiftId} onChange={(e) => setShiftId(e.target.value)}>
+                <option value="">Pick a shift you worked</option>
                 {completedShifts.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.role} · {formatDate(s.date)}
@@ -441,7 +442,10 @@ export default function Path() {
 
             {error && <p className="form-error">{error}</p>}
 
-            <button type="submit" className="btn btn-primary" disabled={!shift}>
+            <button
+              className="btn btn-primary"
+              disabled={!shift || !skill || !statement.trim()}
+            >
               Send to supervisor
             </button>
           </form>

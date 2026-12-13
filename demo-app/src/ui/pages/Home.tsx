@@ -54,18 +54,18 @@ export default function Home() {
               />
               <div className="hero-proof-card">
                 <div className="proof-top">
-                  <VerifiedBadge label="Witness confirmed" />
-                  <span className="tiny mono">SHA · 04 DEC</span>
+                  <span className="tiny mono">How it works</span>
                 </div>
-                <p className="proof-skill">Crowd flow</p>
+                <p className="proof-skill">Say what you did</p>
                 <p className="proof-quote">
-                  “I split a blocked queue into two lines and kept the exit clear.”
+                  Work a shift, say what you handled in your own words, and a
+                  supervisor confirms it.
                 </p>
                 <div className="proof-foot">
-                  <span className="avatar">FA</span>
+                  <span className="avatar">S</span>
                   <span>
-                    <strong>Fatima Al Ketbi</strong>
-                    <small>Stage manager, Liwa Culture Committee</small>
+                    <strong>Confirmed skills only</strong>
+                    <small>Nothing is filled in until a supervisor confirms it</small>
                   </span>
                 </div>
               </div>
@@ -247,30 +247,15 @@ export default function Home() {
                 <p className="pp-meta">19 · Madinat Zayed · Al Dhafra Secondary School</p>
                 <div className="pp-skill">
                   <div>
-                    <strong>Crowd flow</strong>
-                    <small>Liwa Date Festival · 4 Dec 2026</small>
+                    <strong>No skills yet</strong>
+                    <small>Skills appear after a supervisor confirms them</small>
                   </div>
-                  <VerifiedBadge />
-                </div>
-                <div className="pp-skill">
-                  <div>
-                    <strong>Sound check</strong>
-                    <small>Ghayathi Youth Showcase · 6 Dec 2026</small>
-                  </div>
-                  <VerifiedBadge />
-                </div>
-                <div className="pp-skill">
-                  <div>
-                    <strong>Guest welcome</strong>
-                    <small>Awaiting supervisor · 10 Dec 2026</small>
-                  </div>
-                  <span className="pending-badge">Pending</span>
                 </div>
                 <div className="pp-foot">
                   <span className="avatar">MA</span>
                   <span>
                     <strong>Witnessed, not self-rated.</strong>
-                    <small>2 skills confirmed · 0 disputed</small>
+                    <small>{verified.length} skills confirmed · 0 disputed</small>
                   </span>
                 </div>
               </div>

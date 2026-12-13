@@ -1,6 +1,6 @@
 // The server keeps one demo state and saves it to a JSON file, so a restart
-// does not lose the sample confirmations. A broken or missing file falls back
-// to the seed data.
+// does not lose changes. A broken, missing, or old-version file falls back
+// to the empty seed data, so a first visit starts with nothing filled in.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -17,6 +17,7 @@ export interface Share {
 }
 
 interface Data {
+  version: number;
   state: State;
   shares: Record<string, Share>;
 }
@@ -35,8 +36,11 @@ function read(file: string): Data | null {
   try {
     const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<Data> | null;
     if (!raw || typeof raw !== "object") return null;
+    // First-visit build: old saved data (with sample proofs filled in) is discarded.
+    if (raw.version !== 2) return null;
     if (!raw.state || !Array.isArray(raw.state.proofs)) return null;
     return {
+      version: 2,
       state: raw.state,
       shares: raw.shares && typeof raw.shares === "object" ? raw.shares : {},
     };
@@ -49,6 +53,7 @@ function read(file: string): Data | null {
 export function createStore(options: StoreOptions = {}) {
   const file = options.file ?? null;
   let data: Data = read(file ?? "") ?? {
+    version: 2,
     state: clone(options.initial ?? seedState),
     shares: {},
   };

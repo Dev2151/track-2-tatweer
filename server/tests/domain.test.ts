@@ -113,15 +113,16 @@ describe("selectors", () => {
     assert.equal(supervisors().length, 6);
   });
 
-  it("shows only the acting supervisor's requests", () => {
-    // The seed has two pending requests: Fatima's shift and Hind's shift.
+  it("starts empty on a first visit", () => {
+    // No applications and no proofs are pre-filled. The worker starts blank.
+    assert.equal(seedState.applications.length, 0);
+    assert.equal(seedState.proofs.length, 0);
     assert.equal(inboxFor(seedState).length, 0);
-    assert.equal(inboxFor({ ...seedState, actingSupervisor: "Fatima Al Ketbi" }).length, 1);
-    assert.equal(inboxFor({ ...seedState, actingSupervisor: "Hind Al Zaabi" }).length, 1);
+    assert.equal(inboxFor({ ...seedState, actingSupervisor: "Fatima Al Ketbi" }).length, 0);
   });
 
   it("counts only the worker's confirmed skills", () => {
-    assert.equal(verifiedForWorker(seedState).length, 2);
+    assert.equal(verifiedForWorker(seedState).length, 0);
   });
 
   it("gives two workers two passport numbers", () => {
@@ -135,15 +136,30 @@ describe("selectors", () => {
 describe("reducer", () => {
   it("saves the name of the person who confirms", () => {
     const by = { name: "Fatima Al Ketbi", role: "Stage manager", org: "Liwa Culture Committee" };
-    const next = reducer(seedState, {
+    const withProof = reducer(seedState, {
+      type: "submitProof",
+      proof: {
+        id: "p-test-1",
+        workerName: "Hamad Al Shamsi",
+        workerArea: "Liwa",
+        shiftId: "s2",
+        skill: "Guest welcome",
+        statement: "I welcomed families at the east gate and gave directions.",
+        level: "Worked alone",
+        status: "pending",
+        supervisor: by,
+        createdAt: "2026-12-09",
+      },
+    });
+    const next = reducer(withProof, {
       type: "confirmProof",
-      id: "p-seed-3",
+      id: "p-test-1",
       level: "Led others",
       witnessNote: "I saw it.",
       by,
       at: "2026-12-13",
     });
-    const proof = next.proofs.find((p) => p.id === "p-seed-3");
+    const proof = next.proofs.find((p) => p.id === "p-test-1");
     assert.equal(proof?.status, "confirmed");
     assert.equal(proof?.level, "Led others");
     assert.equal(proof?.confirmedBy?.name, "Fatima Al Ketbi");
@@ -160,10 +176,8 @@ describe("reducer", () => {
 describe("passport", () => {
   it("carries confirmed skills only", () => {
     const passport = buildPassport(seedState, "Mariam Al Hosani");
-    assert.equal(passport.skills.length, 2);
-    assert.equal(passport.skills[0].skill, "Crowd flow");
-    assert.equal(passport.skills[0].supervisor.name, "Fatima Al Ketbi");
-    assert.equal(passport.counts.confirmed, 2);
+    assert.equal(passport.skills.length, 0);
+    assert.equal(passport.counts.confirmed, 0);
     assert.equal(passport.counts.pending, 0);
     assert.equal(passport.counts.disputed, 0);
     assert.equal(passport.readOnly, false);
@@ -178,6 +192,6 @@ describe("passport", () => {
   it("keeps another worker's passport empty", () => {
     const passport = buildPassport(seedState, "Hamad Al Shamsi");
     assert.equal(passport.skills.length, 0);
-    assert.equal(passport.counts.pending, 1);
+    assert.equal(passport.counts.pending, 0);
   });
 });
