@@ -117,3 +117,26 @@ export interface ExtractedProof {
   skillMatched: boolean;
   levelMatched: boolean;
 }
+
+// One word that changed, from the statement model.
+export interface StatementFix {
+  said: string;
+  write: string;
+}
+
+// The JSON record of the words that were said. The model keeps the words one
+// to one: it adds no word and drops none.
+export interface StatementRecord {
+  said: string;
+  text: string;
+  words: number;
+  fixes: StatementFix[];
+  changed: boolean;
+  verified: boolean;
+  reason?: string;
+}
+
+// The reply of POST /api/extract. record is null when the model is not there.
+export interface ExtractReply extends ExtractedProof {
+  record: StatementRecord | null;
+}

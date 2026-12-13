@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { formatDate } from "../format";
 import { useApp } from "../useApp";
-import type { ExtractedProof, Level } from "../../api/types";
+import type { ExtractReply, Level } from "../../api/types";
 import { messageOf } from "../../api/client";
 import { useLanguage } from "../language";
 import { Whisper, transcribeBlob, type WhisperProgress } from "../../adapters/whisper";
@@ -14,7 +14,7 @@ export default function Path() {
   const { data, extract, submitProof } = useApp();
   const { shifts, verified, completedShifts } = data;
   const { lang, speechLang } = useLanguage();
-  const [extracted, setExtracted] = useState<ExtractedProof | null>(null);
+  const [extracted, setExtracted] = useState<ExtractReply | null>(null);
 
   const [shiftId, setShiftId] = useState(completedShifts[0]?.id ?? "");
   const shift = shifts.find((s) => s.id === shiftId);
@@ -44,6 +44,12 @@ export default function Path() {
       setExtracted(draft);
       if (draft.skillMatched) setSkill(draft.skill);
       if (draft.levelMatched) setLevel(draft.level);
+      const record = draft.record;
+      if (record && record.verified) {
+        // The record keeps the words one to one. Put it back in the field, but
+        // only when the field still holds exactly those words.
+        setStatement((prev) => (prev.trim() === record.said.trim() ? record.text : prev));
+      }
     } catch (e) {
       setError(messageOf(e));
     }
@@ -385,6 +391,9 @@ export default function Path() {
               <div className="card" style={{ marginTop: "0.5rem" }}>
                 <p className="tiny muted" style={{ margin: 0 }}>
                   Extracted from speech (voice to JSON):
+                  {extracted.record
+                    ? " the words are kept one to one."
+                    : " the statement model is not running, so the words are as said."}
                 </p>
                 {!extracted.skillMatched && (
                   <p className="tiny" style={{ margin: "0.25rem 0 0" }}>
@@ -398,7 +407,11 @@ export default function Path() {
                 )}
                 <pre className="tiny" style={{ margin: "0.4rem 0 0", whiteSpace: "pre-wrap" }}>
                   {JSON.stringify(
-                    { skill: extracted.skill, level: extracted.level, statement: extracted.statement },
+                    extracted.record ?? {
+                      skill: extracted.skill,
+                      level: extracted.level,
+                      statement: extracted.statement,
+                    },
                     null,
                     2,
                   )}

@@ -53,7 +53,8 @@ Assumptions:
 | Test | Result | Who ran it |
 | --- | --- | --- |
 | Build | `tsc -b && vite build` passes, no error | machine |
-| Rules, state and API | `npm test` in `server/` passes, 30 tests: the extraction rule, the local date, the selectors, the state machine, the passport and every API path | machine (Buffy) |
+| Rules, state and API | `npm test` in `server/` passes, 40 tests: the extraction rule, the local date, the selectors, the state machine, the passport, the statement bridge and every API path | machine (Buffy) |
+| The statement model | `cactus statement` in the fork returned a JSON record for a spoken sentence, and `/api/extract` returned the same record in the reply | machine (Buffy) |
 | The API alone | `curl` on `/api/health`, `/api/bootstrap` and `/api/shares/:token` gives the expected JSON | machine (Buffy) |
 | The screens with the API | Switched the acting supervisor, confirmed a request, sent a proof, made a share link and opened it read-only. No console error. | machine (Buffy) |
 | Whisper in the browser | The model loads, audio is decoded and transcribed, no console error | ehenyi-cpu |
@@ -160,8 +161,23 @@ The dev server sends `/api` to port 8787. Set `VITE_API_BASE` to use another add
 
 ```
 cd server
-npm test         # 30 tests: the rules, the state, the passport and the API
+npm test         # 40 tests: the rules, the state, the passport and the API
 ```
+
+**The statement model (optional)**
+
+The extraction can keep the spoken words one to one and add the capital letters
+and the full stop. That model is the fork of Cactus Compute's Needle in
+`Dev2151/track2tatweer`; it is not in this repository. To use it, install the
+fork, then start the API with these two variables:
+
+```
+CACTUS_PYTHON=python CACTUS_PATH=/path/to/track2tatweer npm start
+```
+
+Without them, or with `CACTUS_DISABLED=1`, the words stay as they were said and
+the app works the same. One model call takes about 10 seconds on a laptop, so
+the voice step waits for it.
 
 **The live demo**
 

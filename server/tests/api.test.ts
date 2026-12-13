@@ -52,6 +52,22 @@ describe("API", () => {
     assert.equal(data.counts.inbox, 0);
   });
 
+  it("keeps the words when the statement model is not there", async () => {
+    process.env.CACTUS_PYTHON = "no-such-python-for-this-test";
+    try {
+      const { status, data } = await call("POST", "/extract", {
+        shiftId: "s1",
+        transcript: "I set up twelve tables before the gates opened.",
+      });
+      assert.equal(status, 200);
+      assert.equal(data.record, null);
+      assert.equal(data.statement, "I set up twelve tables before the gates opened.");
+      assert.equal(data.skill, "Event set-up");
+    } finally {
+      delete process.env.CACTUS_PYTHON;
+    }
+  });
+
   it("refuses a short statement", async () => {
     const { status, data } = await call("POST", "/proofs", {
       shiftId: "s2",

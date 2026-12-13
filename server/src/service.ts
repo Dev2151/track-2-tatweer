@@ -18,6 +18,7 @@ import {
 } from "./domain/selectors.ts";
 import type { Level, Proof, Shift, State, Supervisor, Worker } from "./domain/types.ts";
 import { HttpError } from "./errors.ts";
+import { statementOf, type StatementRecord } from "./statement.ts";
 import type { Store } from "./store.ts";
 
 export const MIN_WORDS = 10;
@@ -141,10 +142,23 @@ export function setActingSupervisor(store: Store, name: unknown): string {
   return supervisor.name;
 }
 
-export function extract(store: Store, shiftId: unknown, transcript: unknown): ExtractedProof {
+export interface ExtractReply extends ExtractedProof {
+  // The JSON record from the statement model, or null when it is not there.
+  record: StatementRecord | null;
+}
+
+export async function extract(
+  store: Store,
+  shiftId: unknown,
+  transcript: unknown,
+): Promise<ExtractReply> {
   const shift = shiftOr404(shiftId);
   if (typeof transcript !== "string") throw new HttpError(400, "transcript is missing");
-  return extractProof(transcript, shift);
+  // The model keeps the words one to one and adds the capital letters and the
+  // full stop. When it is not there, the words stay as they were said.
+  const record = await statementOf(transcript);
+  const text = record?.verified ? record.text : transcript.trim();
+  return { ...extractProof(text, shift), record };
 }
 
 export function submitProof(

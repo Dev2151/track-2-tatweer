@@ -6,6 +6,7 @@ import type {
   Application,
   Bootstrap,
   ExtractedProof,
+  ExtractReply,
   Level,
   Passport,
   Proof,
@@ -22,8 +23,8 @@ export function applyToShift(shiftId: string): Promise<Application> {
 export function extractFromTranscript(
   shiftId: string,
   transcript: string,
-): Promise<ExtractedProof> {
-  return api.post<ExtractedProof>("/extract", { shiftId, transcript });
+): Promise<ExtractReply> {
+  return api.post<ExtractReply>("/extract", { shiftId, transcript });
 }
 
 export function sendProof(input: {

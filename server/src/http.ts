@@ -104,7 +104,7 @@ export function createHandler(store: Store, options: { corsOrigin?: string } = {
       if (parts[0] !== "api") throw new HttpError(404, "The API starts at /api");
       const method = (req.method ?? "GET").toUpperCase();
       const body = method === "GET" ? {} : await readJson(req);
-      const out = route({ store, body }, method, parts.slice(1));
+      const out = await route({ store, body }, method, parts.slice(1));
       sendJson(res, 200, out);
     } catch (error) {
       const status = error instanceof HttpError ? error.status : 500;
