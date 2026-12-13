@@ -10,6 +10,6 @@
   "scripts": {
     "start": "node src/index.ts",
     "dev": "node --watch src/index.ts",
-    "test": "node --test tests/domain.test.ts tests/api.test.ts"
+    "test": "node --test tests/domain.test.ts tests/statement.test.ts tests/api.test.ts"
   }
 }

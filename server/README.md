@@ -24,6 +24,10 @@ npm test         # the domain rules and the API
 | `HOST` | `127.0.0.1` | The address. Use `0.0.0.0` on a server that others reach. |
 | `DATA_FILE` | `server/data/state.json` | Where the demo state is saved. |
 | `CORS_ORIGIN` | `*` | The front-end address that may call the API. |
+| `CACTUS_PYTHON` | `python` | The Python command that runs the statement model. |
+| `CACTUS_PATH` | empty | The folder of the Cactus package, when it is not installed. |
+| `CACTUS_DISABLED` | empty | Set to `1` to skip the statement model and use the words as said. |
+| `CACTUS_TIMEOUT_MS` | `60000` | How long one model call may take. |
 
 The state file holds sample data only. It is not in git.
 
@@ -42,7 +46,7 @@ body `{ "error": "what is wrong" }`.
 | GET | `/api/passport` | | `Passport` of the demo worker |
 | POST | `/api/applications` | `{ shiftId }` | `Application` |
 | POST | `/api/acting-supervisor` | `{ name }` | `{ actingSupervisor }` |
-| POST | `/api/extract` | `{ shiftId, transcript }` | `ExtractedProof` |
+| POST | `/api/extract` | `{ shiftId, transcript }` | `ExtractedProof` and `record` |
 | POST | `/api/proofs` | `{ shiftId, skill, statement, level }` | `{ proof, extracted }` |
 | POST | `/api/proofs/:id/confirm` | `{ by, level?, witnessNote? }` | `{ proof }` |
 | POST | `/api/proofs/:id/decline` | | `{ proof }` |
@@ -54,6 +58,26 @@ body `{ "error": "what is wrong" }`.
 `actingSupervisor`, `applications`, `appliedIds`, `completedShifts`, `myProofs`,
 `verified`, `pending`, `inbox`, `history`, `counts`, `passport` and
 `passportNumber`. One call is enough for the worker screens.
+
+## The statement model
+
+`POST /api/extract` gives the spoken words to the statement model first. The
+model is the fork of Cactus Compute's Needle in `Dev2151/track2tatweer`. This
+process runs it with `python -m cactus statement <words>` and reads its JSON.
+
+```json
+{"said": "i set up twelve table before the gate open",
+ "text": "I set up twelve table before the gate open.",
+ "words": 8,
+ "fixes": [],
+ "changed": false,
+ "verified": true}
+```
+
+`said` is what was heard. `text` is the record, with the capital letters and the
+full stop. `verified` is true only when the record keeps every word. The model
+is optional: when Python, the package or the weights are not there, `record` is
+`null` and the words stay as they were said. The app keeps working either way.
 
 ## The rules on this side
 

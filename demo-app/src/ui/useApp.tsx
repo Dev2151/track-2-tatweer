@@ -13,12 +13,12 @@ import {
 } from "react";
 import * as endpoints from "../api/endpoints.ts";
 import { apiBase, messageOf } from "../api/client.ts";
-import type { Bootstrap, ExtractedProof, Level, Passport } from "../api/types.ts";
+import type { Bootstrap, ExtractReply, Level, Passport } from "../api/types.ts";
 
 export interface AppApi {
   data: Bootstrap;
   apply: (shiftId: string) => Promise<void>;
-  extract: (shiftId: string, transcript: string) => Promise<ExtractedProof>;
+  extract: (shiftId: string, transcript: string) => Promise<ExtractReply>;
   submitProof: (input: {
     shiftId: string;
     skill: string;
