@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { today } from "../src/date.ts";
+import { today } from "../src/core/date.ts";
 
 describe("today", () => {
   it("keeps a late evening in the same local day", () => {

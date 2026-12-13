@@ -1,15 +1,31 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
-import { formatDate, formatLongDate, useStore } from "../store";
-import type { Level } from "../types";
+import { formatDate, formatLongDate } from "../../core/format";
+import { useApp } from "../useApp";
+import type { Level } from "../../core/types";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
 
+function initialsOf(name: string) {
+  return name.split(" ").map((w) => w[0]).join("").slice(0, 2);
+}
+
 export default function Verify() {
-  const { pending, state, confirmProof, declineProof, shifts } = useStore();
+  const {
+    state,
+    inbox,
+    confirmProof,
+    declineProof,
+    shifts,
+    supervisors,
+    actingSupervisor,
+    setActingSupervisor,
+  } = useApp();
+  // The demo has no login. This switch shows what one named supervisor sees.
+  const me = supervisors.find((s) => s.name === actingSupervisor) ?? supervisors[0];
   const [toast, setToast] = useState("");
-  const [openId, setOpenId] = useState<string | null>(pending[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(inbox[0]?.id ?? null);
   const [levels, setLevels] = useState<Record<string, Level>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -27,17 +43,32 @@ export default function Verify() {
           </p>
         </div>
         <div className="supervisor-id">
-          <span className="avatar">AM</span>
+          <span className="avatar">{initialsOf(me.name)}</span>
           <span>
-            <strong>Ali Al Marri</strong>
-            <small>Events lead · Al Dhafra Events Office</small>
+            <label className="tiny" htmlFor="acting-supervisor">
+              Demo: signed in as
+            </label>
+            <select
+              id="acting-supervisor"
+              value={me.name}
+              onChange={(e) => setActingSupervisor(e.target.value)}
+            >
+              {supervisors.map((s) => (
+                <option key={s.name} value={s.name}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <small>
+              {me.role} · {me.org}
+            </small>
           </span>
         </div>
       </div>
 
       <div className="verify-stats">
         <div>
-          <span className="mono">{pending.length}</span>
+          <span className="mono">{inbox.length}</span>
           <small>waiting for you</small>
         </div>
         <div>
@@ -56,7 +87,7 @@ export default function Verify() {
 
       <h2 className="sub-title">Requests</h2>
 
-      {pending.length === 0 && (
+      {inbox.length === 0 && (
         <div className="card empty-state">
           <h3>Inbox clear</h3>
           <p>New proof requests will appear here.</p>
@@ -67,7 +98,7 @@ export default function Verify() {
       )}
 
       <div className="verify-list">
-        {pending.map((p) => {
+        {inbox.map((p) => {
           const shift = shifts.find((s) => s.id === p.shiftId);
           const isOpen = openId === p.id;
           const level = levels[p.id] ?? p.level;
@@ -147,8 +178,11 @@ export default function Verify() {
                   <div className="confirm-actions">
                     <button
                       className="btn btn-primary"
+                      disabled={p.workerName === me.name}
                       onClick={() => {
-                        confirmProof(p.id, level, notes[p.id]);
+                        // The name of the person who clicks is saved, not the
+                        // name on the shift.
+                        confirmProof(p.id, level, notes[p.id], me);
                         setOpenId(null);
                         setToast(`Confirmed ${p.skill} for ${p.workerName}.`);
                       }}

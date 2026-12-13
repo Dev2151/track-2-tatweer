@@ -1,35 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
-import { formatDate, useStore } from "../store";
-import type { Level } from "../types";
+import { formatDate } from "../../core/format";
+import { useApp } from "../useApp";
+import type { Level } from "../../core/types";
 import { useLanguage } from "../language";
-import { extractProof } from "../extract";
-import { Whisper, transcribeBlob, type WhisperProgress } from "../whisper";
+import { extractProof } from "../../core/extract";
+import { Whisper, transcribeBlob, type WhisperProgress } from "../../adapters/whisper";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
+// The statement must carry enough detail. About 20 words is the target.
+const MIN_WORDS = 10;
 
 export default function Path() {
-  const { state, shifts, submitProof, verified } = useStore();
+  const { state, shifts, submitProof, verified, completedShifts } = useApp();
   const { lang, speechLang } = useLanguage();
   const [extracted, setExtracted] = useState<ReturnType<typeof extractProof> | null>(null);
-  const completed = state.applications.filter((a) => a.status === "completed");
-  const completedShifts = completed
-    .map((a) => shifts.find((s) => s.id === a.shiftId))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   const [shiftId, setShiftId] = useState(completedShifts[0]?.id ?? "");
   const shift = shifts.find((s) => s.id === shiftId);
   const [skill, setSkill] = useState(shift?.skills[0] ?? "");
   const [level, setLevel] = useState<Level>("Worked alone");
   const [statement, setStatement] = useState("");
-  // Keep the latest text in a ref too, so the speech callback reads it
-  // without writing state from inside a state updater.
   const statementRef = useRef("");
-  function setText(value: string) {
-    statementRef.current = value;
-    setStatement(value);
-  }
+  const wordCount = statement.trim().split(/\s+/).filter(Boolean).length;
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
@@ -42,6 +36,10 @@ export default function Path() {
   const whisperRef = useRef<Whisper | null>(null);
 
   const myProofs = state.proofs.filter((p) => p.workerName === state.worker.name);
+
+  useEffect(() => {
+    statementRef.current = statement;
+  }, [statement]);
 
   useEffect(() => {
     if (shift) setSkill(shift.skills[0]);
@@ -80,13 +78,14 @@ export default function Path() {
     }
     if (listening) {
       recRef.current?.stop();
-      recRef.current = null;
-      // Stop any local recorder too, so the microphone always closes.
-      if (mediaRef.current && mediaRef.current.state !== "inactive") {
-        mediaRef.current.stop();
-      }
       setListening(false);
       return;
+    }
+    // One microphone at a time.
+    try {
+      if (mediaRef.current && mediaRef.current.state !== "inactive") mediaRef.current.stop();
+    } catch {
+      // ignore
     }
     const rec = new SpeechRec();
     rec.lang = speechLang;
@@ -97,18 +96,19 @@ export default function Path() {
       for (let i = e.resultIndex; i < e.results.length; i += 1) {
         text += e.results[i][0].transcript;
       }
-      setText(`${statementRef.current} ${text.trim()}`.trim());
+      setStatement((prev) => `${prev} ${text.trim()}`.trim());
     };
     rec.onend = () => {
       setListening(false);
       // Turn the spoken text into a structured draft (skill, level).
-      // Silence must not overwrite the level the worker picked.
-      const prev = statementRef.current;
-      if (!prev.trim()) return;
-      const draft = extractProof(prev, shift);
+      // Read the text from the ref: React can run a state updater twice, and
+      // a second run must not add another draft.
+      const spoken = statementRef.current;
+      if (!spoken.trim()) return;
+      const draft = extractProof(spoken, shift);
       setExtracted(draft);
-      if (draft.skill) setSkill(draft.skill);
-      setLevel(draft.level);
+      if (draft.skillMatched) setSkill(draft.skill);
+      if (draft.levelMatched) setLevel(draft.level);
     };
     rec.onerror = () => {
       setListening(false);
@@ -123,15 +123,18 @@ export default function Path() {
   function toggleLocalRecording() {
     if (listening) {
       mediaRef.current?.stop();
-      // Close the browser speech recorder as well, if it is the active one.
-      recRef.current?.stop();
-      recRef.current = null;
       setListening(false);
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       setError("This browser cannot record audio. Type your statement instead.");
       return;
+    }
+    // One microphone at a time.
+    try {
+      recRef.current?.stop();
+    } catch {
+      // ignore
     }
     navigator.mediaDevices
       .getUserMedia({ audio: true })
@@ -185,11 +188,11 @@ export default function Path() {
               setError("No speech was found. Try again or type your statement.");
               return;
             }
-            setText(`${statementRef.current} ${text}`.trim());
+            setStatement((prev) => `${prev} ${text}`.trim());
             const draft = extractProof(text, shift);
             setExtracted(draft);
-            if (draft.skill) setSkill(draft.skill);
-            setLevel(draft.level);
+            if (draft.skillMatched) setSkill(draft.skill);
+            if (draft.levelMatched) setLevel(draft.level);
           } catch (e: any) {
             setError(e?.message || "Local model failed. Type your statement instead.");
           } finally {
@@ -210,12 +213,14 @@ export default function Path() {
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!shift || !skill) return;
-    if (statement.trim().length < 20) {
-      setError("Add one more detail. About 20 characters is enough.");
+    if (wordCount < MIN_WORDS) {
+      setError(
+        `Add one more detail. About 20 words works best (${MIN_WORDS} at least).`,
+      );
       return;
     }
     submitProof({ shiftId, skill, statement: statement.trim(), level });
-    setText("");
+    setStatement("");
     setExtracted(null);
     setError("");
     setToast("Proof sent to the supervisor. You can follow it below.");
@@ -302,19 +307,34 @@ export default function Path() {
               <textarea
                 rows={5}
                 value={statement}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => setStatement(e.target.value)}
                 placeholder="One task and one moment you handled. For example: I set up twelve tables before gates opened. When the shade cloth tore, I found tape and fixed it before the first family arrived."
               />
               <div className="field-foot">
-                <span className="tiny muted">{statement.trim().split(/\s+/).filter(Boolean).length} words</span>
+                <span className="tiny muted">{wordCount} words</span>
                 <label className="tiny" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
                   <input
                     type="checkbox"
                     checked={useLocal}
-                    // A mode switch in the middle of a recording would leave
-                    // the other recorder running with the microphone open.
-                    disabled={listening || whisperStatus !== ""}
-                    onChange={(e) => setUseLocal(e.target.checked)}
+                    onChange={(e) => {
+                      // A mode switch must close the open microphone.
+                      if (listening) {
+                        try {
+                          recRef.current?.stop();
+                        } catch {
+                          // ignore
+                        }
+                        try {
+                          if (mediaRef.current && mediaRef.current.state !== "inactive") {
+                            mediaRef.current.stop();
+                          }
+                        } catch {
+                          // ignore
+                        }
+                        setListening(false);
+                      }
+                      setUseLocal(e.target.checked);
+                    }}
                   />
                   Use local model
                 </label>
@@ -361,6 +381,16 @@ export default function Path() {
                 <p className="tiny muted" style={{ margin: 0 }}>
                   Extracted from speech (voice to JSON):
                 </p>
+                {!extracted.skillMatched && (
+                  <p className="tiny" style={{ margin: "0.25rem 0 0" }}>
+                    No skill word was found. Pick the skill yourself below.
+                  </p>
+                )}
+                {!extracted.levelMatched && (
+                  <p className="tiny" style={{ margin: "0.15rem 0 0" }}>
+                    No level word was found. Keep the level you picked.
+                  </p>
+                )}
                 <pre className="tiny" style={{ margin: "0.4rem 0 0", whiteSpace: "pre-wrap" }}>
                   {JSON.stringify(
                     { skill: extracted.skill, level: extracted.level, statement: extracted.statement },

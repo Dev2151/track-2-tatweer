@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { SectionHead, VerifiedBadge } from "../components/ui";
-import { useStore } from "../store";
+import { useApp } from "../useApp";
 
 const marqueeItems = [
   "Speak ✱",
@@ -12,11 +12,7 @@ const marqueeItems = [
 ];
 
 export default function Home() {
-  const { verified, shifts, state } = useStore();
-  // Requests here are the signed-in worker's own, not every worker in the demo.
-  const myPending = state.proofs.filter(
-    (p) => p.status === "pending" && p.workerName === state.worker.name,
-  );
+  const { verified, shifts, pending: myPending, passportNumber } = useApp();
 
   return (
     <>
@@ -238,7 +234,7 @@ export default function Home() {
             <div className="passport-preview">
               <div className="pp-head">
                 <span>Proof-of-work passport</span>
-                <span className="mono tiny">SHA-2F9K-04</span>
+                <span className="mono tiny">{passportNumber}</span>
               </div>
               <div className="pp-body">
                 <h3 className="pp-name">Mariam Al Hosani</h3>

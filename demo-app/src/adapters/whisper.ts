@@ -139,7 +139,9 @@ export async function transcribeBlob(
 
 // Decode any audio blob to 16 kHz mono Float32Array.
 async function decodeTo16kMono(blob: Blob): Promise<Float32Array> {
-  const ctx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
+  // Some browsers refuse a forced sample rate, so open the context as it is
+  // and resample the audio below.
+  const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
   try {
     const buf = await blob.arrayBuffer();
     const decoded = await ctx.decodeAudioData(buf);

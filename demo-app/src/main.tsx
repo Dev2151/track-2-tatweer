@@ -1,8 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
+import App from "./ui/App";
 import "./styles.css";
 
+// The only file that mounts a front end. Another front end replaces `./ui` and
+// this file, and keeps `./core` and `./adapters`.
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

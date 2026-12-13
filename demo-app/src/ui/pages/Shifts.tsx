@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { Toast } from "../components/ui";
-import { AREAS, CATEGORIES } from "../data";
-import { formatDate, useStore } from "../store";
+import { AREAS, CATEGORIES } from "../../core/data";
+import { formatDate } from "../../core/format";
+import { useApp } from "../useApp";
 
 export default function Shifts() {
-  const { shifts, appliedIds, apply, state } = useStore();
+  const { shifts, appliedIds, apply, state } = useApp();
   const [area, setArea] = useState<string>("All areas");
   const [category, setCategory] = useState<string>("All types");
   const [query, setQuery] = useState("");

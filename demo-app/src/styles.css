@@ -2334,3 +2334,6 @@ select {
     box-shadow: none;
   }
 }
+
+/* Demo supervisor switch on the verify screen */
+.supervisor-id select{border:2px solid var(--ink);background:var(--paper);font:inherit;font-size:.8rem;padding:.15rem .3rem;max-width:12rem}
