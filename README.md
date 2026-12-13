@@ -87,18 +87,24 @@ To put the API online: on render.com choose New > Blueprint and pick this reposi
 
 ## 8. Sources and citations (claim -> source)
 
-| Claim in this project | Source (checked 200) |
-|---|---|
-| Seasonal events and youth work in the UAE | [MOHRE (Ministry of Human Resources and Emiratisation)](https://www.mohre.gov.ae/en/home.aspx) |
-| Youth employment in the Arab States / UAE | [ILO Arab States - United Arab Emirates](https://www.ilo.org/regions-and-countries/arab-states/united-arab-emirates) |
-| Youth employment topic | [ILO youth employment](https://www.ilo.org/global/topics/youth-employment/lang--en/index.htm) |
-| Liwa Date Festival, Al Dhafra (seasonal work, dates harvest) | [DCT Abu Dhabi - Liwa Date Festival](https://dct.gov.ae/en/events/partner.events/liwa.date.festival.aspx) |
-| Al Dhafra Festival (heritage, seasonal work) | [DCT Abu Dhabi - Al Dhafra Festival](https://dct.gov.ae/en/events/partner.events/al.dhafra.festival.aspx) |
-| Liwa Date Festival details, Al Dhafra | [Ruler's Representative Court - Al Dhafra Region](https://www.rrcdr.gov.ae/en/Media-Centre/Events/Liwa-Date-Festival) |
-| Liwa International Festival in Al Dhafra | [WAM - Liwa International Festival 2027](https://www.wam.ae/en/article/c2szuiq-liwa-international-festival-2027-take-place-dhafra) |
-| Marine and coastal environment in Abu Dhabi / Al Dhafra | [Environment Agency Abu Dhabi (EAD)](https://www.ead.gov.ae/en) |
+Real sources for the claims. Links open in a normal browser; the ILO and OECD PDFs load directly.
 
-Note: project statements about "seasonal work", "named supervisor", and "proof of skill" are design claims of this project, not measured results.
+| Claim in this project | What the source says | Source |
+|---|---|---|
+| Liwa Dates Festival ran 10 days, 14-23 July, in Liwa City, about 80,000 visitors, 465 farmers | Official event figures | [WAM, 24 July 2026](https://www.wam.ae/en/article/c1dski4-22nd-edition-liwa-dates-festival-successfully) |
+| Same figures | Official Abu Dhabi media office | [Abu Dhabi Media Office, 26 July 2026](https://www.mediaoffice.abudhabi/en/arts-culture/22nd-liwa-dates-festival-attracts-record-breaking-participation-and-visitor-numbers/) |
+| Al Dhafra Festival runs five stages, 27 Oct 2026 to 13 Jan 2027, prizes above AED 97 m | Official event figures | [Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/under-patronage-of-uae-president-20th-al-dhafra-festival-to-begin-october-27/) |
+| Micro-credentials lift employment and wages for young people, but not on their own; related work experience is the other route | Supports and limits our claim | [ILO, 2025](https://www.ilo.org/sites/default/files/2025-04/Microcredentials%20for%20youth%20and%20work.pdf) |
+| Digital badges helped workers with short work experience most; no effect on those with none | Cuts against a credential alone | [OECD, 2023](https://www.oecd.org/content/dam/oecd/en/publications/reports/2023/03/micro-credentials-for-lifelong-learning-and-employability_13dd81a9/9c4b7b68-en.pdf) |
+| Seasonal events and youth work in the UAE | Government | [MOHRE](https://www.mohre.gov.ae/en/home.aspx) |
+| Youth employment in the Arab States / UAE | ILO | [ILO Arab States - United Arab Emirates](https://www.ilo.org/regions-and-countries/arab-states/united-arab-emirates) |
+| Marine and coastal environment in Abu Dhabi / Al Dhafra | EAD | [Environment Agency Abu Dhabi (EAD)](https://www.ead.gov.ae/en) |
+
+What this means for Shawarma:
+- The Liwa Dates Festival and the Al Dhafra Festival are the days and the crowds our workers would be working. That is what makes the Al Dhafra link real rather than stated.
+- The ILO and OECD papers cut both ways. They support that proven work helps. They also say a credential alone does not get a job. Shawarma asks for a named supervisor, not a badge, because of that.
+
+All Shawarma adoption numbers in this README are measures to collect, not results we have.
 
 ## 9. Scalability (more than one supervisor and more than one emirate)
 
