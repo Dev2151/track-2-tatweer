@@ -38,6 +38,8 @@ export default function Path() {
 
   useEffect(() => {
     if (shift) setSkill(shift.skills[0]);
+    // A draft from the old shift does not describe the new one.
+    setExtracted(null);
   }, [shiftId]);
 
   useEffect(() => {
@@ -47,6 +49,18 @@ export default function Path() {
       } catch {
         // ignore
       }
+      // Leaving the page must close the microphone and stop the model.
+      try {
+        const mr = mediaRef.current;
+        if (mr) {
+          mr.onstop = null;
+          if (mr.state !== "inactive") mr.stop();
+          mr.stream.getTracks().forEach((t) => t.stop());
+        }
+      } catch {
+        // ignore
+      }
+      whisperRef.current?.dispose();
     };
   }, []);
 
@@ -77,6 +91,8 @@ export default function Path() {
       setListening(false);
       // Turn the spoken text into a structured draft (skill, level).
       setStatement((prev) => {
+        // Silence must not overwrite the level the worker picked.
+        if (!prev.trim()) return prev;
         const draft = extractProof(prev, shift);
         setExtracted(draft);
         if (draft.skill) setSkill(draft.skill);
@@ -107,7 +123,16 @@ export default function Path() {
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((stream) => {
-        const mr = new MediaRecorder(stream);
+        let mr: MediaRecorder;
+        try {
+          mr = new MediaRecorder(stream);
+        } catch {
+          // Do not leave the microphone open when the recorder cannot start.
+          stream.getTracks().forEach((t) => t.stop());
+          setListening(false);
+          setError("This browser cannot record audio. Type your statement instead.");
+          return;
+        }
         chunksRef.current = [];
         mr.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
@@ -143,6 +168,10 @@ export default function Path() {
               blob,
               lang === "ar" ? "arabic" : "english",
             );
+            if (!text.trim()) {
+              setError("No speech was found. Try again or type your statement.");
+              return;
+            }
             setStatement((prev) => `${prev} ${text}`.trim());
             const draft = extractProof(text, shift);
             setExtracted(draft);
@@ -174,6 +203,7 @@ export default function Path() {
     }
     submitProof({ shiftId, skill, statement: statement.trim(), level });
     setStatement("");
+    setExtracted(null);
     setError("");
     setToast("Proof sent to the supervisor. You can follow it below.");
   }

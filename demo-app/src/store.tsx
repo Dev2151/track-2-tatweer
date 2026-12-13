@@ -7,14 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import { seedState, shifts } from "./data";
+import { today } from "./date";
 import type { Level, Proof, Shift, State } from "./types";
 
 const KEY = "shawarma.state.v1";
-
-// Today's date, so a new proof carries the day it was sent.
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function load(): State {
   try {
