@@ -169,7 +169,7 @@ export default function Path() {
     e.preventDefault();
     if (!shift || !skill) return;
     if (statement.trim().length < 20) {
-      setError("Add one more detail. About 20 words is enough.");
+      setError("Add one more detail. About 20 characters is enough.");
       return;
     }
     submitProof({ shiftId, skill, statement: statement.trim(), level });
