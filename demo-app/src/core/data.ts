@@ -1,4 +1,4 @@
-import type { Shift, State, Area } from "./types";
+import type { Shift, State, Area } from "./types.ts";
 
 export const AREAS: Area[] = [
   "Madinat Zayed",
@@ -153,6 +153,7 @@ export const seedState: State = {
     { shiftId: "s4", status: "completed", appliedAt: "2026-11-20" },
     { shiftId: "s1", status: "applied", appliedAt: "2026-12-08" },
   ],
+  actingSupervisor: "Ali Al Marri",
   proofs: [
     {
       id: "p-seed-1",
@@ -171,6 +172,11 @@ export const seedState: State = {
       },
       createdAt: "2026-12-02",
       confirmedAt: "2026-12-04",
+      confirmedBy: {
+        name: "Fatima Al Ketbi",
+        role: "Stage manager",
+        org: "Liwa Culture Committee",
+      },
       witnessNote:
         "Accurate. Mariam took the decision herself and kept the gate clear for the ambulance lane.",
     },
@@ -191,6 +197,11 @@ export const seedState: State = {
       },
       createdAt: "2026-12-05",
       confirmedAt: "2026-12-06",
+      confirmedBy: {
+        name: "Khalid Al Hammadi",
+        role: "Technical director",
+        org: "Ghayathi Youth Centre",
+      },
       witnessNote: "Correct. She spotted the dead batteries without being asked.",
     },
     {

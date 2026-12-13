@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export function VerifiedBadge({ label = "Verified" }: { label?: string }) {
   return (
@@ -33,10 +33,15 @@ export function SectionHead({
 }
 
 export function Toast({ message, onDone }: { message: string; onDone: () => void }) {
+  // Keep the latest callback without restarting the timer on every render.
+  // A new inline onDone from the page would otherwise reset the countdown
+  // each time the page re-renders, for example on every keystroke.
+  const done = useRef(onDone);
+  done.current = onDone;
   useEffect(() => {
-    const t = setTimeout(onDone, 3200);
+    const t = setTimeout(() => done.current(), 3200);
     return () => clearTimeout(t);
-  }, [message, onDone]);
+  }, [message]);
   return (
     <div className="toast" role="status">
       {message}

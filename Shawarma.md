@@ -552,4 +552,4 @@ This document develops the concept supplied by the project proposer. It is a str
 
 ## License
 
-No license has been assigned to this proposal. Add a `LICENSE` file before you permit reuse or redistribution.
+Apache 2.0. Copyright 2026 Dev2151, contributors Dev2151 and ehenyi-cpu. See [LICENSE](LICENSE).

@@ -2291,6 +2291,49 @@ select {
     padding: 0;
   }
   .passport-sheet {
+    border-color: #000;
+    box-shadow: none;
+  }
+  /* A browser drops dark backgrounds when it prints, so light text on the
+     black id panel would vanish. Print that panel as dark text on white. */
+  .passport-id {
+    background: #fff;
+    color: #000;
+    border-right: 2px solid #000;
+  }
+  .passport-id h2,
+  .passport-id strong,
+  .pid-person p,
+  .pid-tagline,
+  .pid-note p,
+  .pid-note .label,
+  .pid-counts small,
+  .pid-foot small {
+    color: #000;
+  }
+  .pid-note,
+  .pid-counts,
+  .pid-counts > div,
+  .pid-tagline {
+    border-color: #000;
+  }
+  .pid-top .small-mark {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+  }
+  .pid-top .tiny {
+    color: #333;
+  }
+  /* The placeholder code is drawn with backgrounds, so it prints blank. */
+  .qr {
+    display: none;
+  }
+  .confirmed-card {
+    break-inside: avoid;
     box-shadow: none;
   }
 }
+
+/* Demo supervisor switch on the verify screen */
+.supervisor-id select{border:2px solid var(--ink);background:var(--paper);font:inherit;font-size:.8rem;padding:.15rem .3rem;max-width:12rem}

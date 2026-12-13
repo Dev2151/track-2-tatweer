@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useStore } from "../store";
+import { useApp } from "../useApp";
 import { useLanguage } from "../language";
 
 const links = [
@@ -12,7 +12,7 @@ const links = [
 
 export default function Layout() {
   const location = useLocation();
-  const { verified, pending, reset } = useStore();
+  const { inbox, reset } = useApp();
   const { lang, setLang } = useLanguage();
 
   useEffect(() => {
@@ -38,8 +38,8 @@ export default function Layout() {
                 className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
               >
                 {l.label}
-                {l.to === "/verify" && pending.length > 0 && (
-                  <span className="nav-count">{pending.length}</span>
+                {l.to === "/verify" && inbox.length > 0 && (
+                  <span className="nav-count">{inbox.length}</span>
                 )}
               </NavLink>
             ))}
@@ -102,7 +102,8 @@ export default function Layout() {
             <button
               className="link-button"
               onClick={() => {
-                reset();
+                // One click must not wipe the demo by accident.
+                if (window.confirm("Clear all demo changes and start again?")) reset();
               }}
             >
               Reset demo data

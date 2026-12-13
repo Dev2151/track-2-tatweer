@@ -1,3 +1,5 @@
+// Plain data types. No React, no browser API. Any front end can use them.
+
 export type Area =
   | "Madinat Zayed"
   | "Ruwais"
@@ -49,6 +51,8 @@ export interface Proof {
   supervisor: Supervisor;
   createdAt: string;
   confirmedAt?: string;
+  // The supervisor who actually confirmed it. Older saved data has none.
+  confirmedBy?: Supervisor;
   witnessNote?: string;
 }
 
@@ -65,4 +69,6 @@ export interface State {
   worker: Worker;
   applications: Application[];
   proofs: Proof[];
+  // Demo control: which named supervisor the supervisor screen acts as.
+  actingSupervisor: string;
 }

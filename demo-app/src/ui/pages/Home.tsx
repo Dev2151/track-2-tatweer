@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { SectionHead, VerifiedBadge } from "../components/ui";
-import { useStore } from "../store";
+import { useApp } from "../useApp";
 
 const marqueeItems = [
   "Speak ✱",
@@ -12,7 +12,7 @@ const marqueeItems = [
 ];
 
 export default function Home() {
-  const { verified, shifts, pending } = useStore();
+  const { verified, shifts, pending: myPending, passportNumber } = useApp();
 
   return (
     <>
@@ -93,7 +93,7 @@ export default function Home() {
             </div>
             <div>
               <span>Waiting</span>
-              <b>{pending.length} proof requests</b>
+              <b>{myPending.length} proof requests</b>
             </div>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function Home() {
             <div className="passport-preview">
               <div className="pp-head">
                 <span>Proof-of-work passport</span>
-                <span className="mono tiny">SHA-2F9K-04</span>
+                <span className="mono tiny">{passportNumber}</span>
               </div>
               <div className="pp-body">
                 <h3 className="pp-name">Mariam Al Hosani</h3>
@@ -294,7 +294,7 @@ export default function Home() {
               <span>Skills on your passport</span>
             </div>
             <div>
-              <b>{pending.length}</b>
+              <b>{myPending.length}</b>
               <span>Requests with a supervisor</span>
             </div>
           </div>
