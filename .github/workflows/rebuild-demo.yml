@@ -1,12 +1,12 @@
 name: Rebuild demo site
 
 # GitHub Pages serves app/. Keep it in step with demo-app/ so a source fix
-# reaches the live demo without a manual build.
+# reaches the live demo without a manual build. This runs on any branch, so the
+# branch under review also shows the built result. It watches demo-app/ and
+# itself only, so its own commit to app/ does not start it again.
 
 on:
   push:
-    branches:
-      - main
     paths:
       - "demo-app/**"
       - ".github/workflows/rebuild-demo.yml"
