@@ -1,43 +1,45 @@
 import { Link } from "react-router-dom";
 import { SectionHead, VerifiedBadge } from "../components/ui";
 import { useApp } from "../useApp";
-
-const marqueeItems = [
-  "Speak ✱",
-  "Verify ✱",
-  "Share ✱",
-  "Record the shift ✱",
-  "Confirm the facts ✱",
-  "Carry it forward ✱",
-];
+import { useT } from "../i18n";
 
 export default function Home() {
   const { data } = useApp();
+  const t = useT();
   const { verified, shifts, pending: myPending, passportNumber } = data;
+
+  const marqueeItems = [
+    t("marqueeSpeak"),
+    t("marqueeVerify"),
+    t("marqueeShare"),
+    t("marqueeRecord"),
+    t("marqueeConfirm"),
+    t("marqueeCarry"),
+  ];
 
   return (
     <>
       <section className="hero">
         <div className="container">
           <div className="hero-tags">
-            <span className="tag solid">Working demo</span>
-            <span className="tag">Al Dhafra · UAE</span>
-            <span className="tag">Seasonal youth work</span>
-            <span className="tag">Age 15–21</span>
+            <span className="tag solid">{t("workingDemo")}</span>
+            <span className="tag">{t("alDhafraUae")}</span>
+            <span className="tag">{t("seasonalYouthWork")}</span>
+            <span className="tag">{t("age1521")}</span>
           </div>
 
           <div className="hero-grid">
             <div className="hero-copy">
-              <p className="hero-thin">A voice-to-credential platform for event work</p>
+              <p className="hero-thin">{t("voiceToCredential")}</p>
               <h1 className="display hero-title">
-                A summer job can be a career record.
+                {t("summerJobCareerRecord")}
               </h1>
               <div className="hero-actions">
                 <Link to="/shifts" className="btn btn-primary">
-                  Find a shift
+                  {t("findAShift")}
                 </Link>
                 <Link to="/passport" className="btn btn-ghost">
-                  See a passport ↗
+                  {t("seeAPassport")}
                 </Link>
               </div>
               <nav className="pagination" aria-label="Screens">
@@ -54,18 +56,17 @@ export default function Home() {
               />
               <div className="hero-proof-card">
                 <div className="proof-top">
-                  <span className="tiny mono">How it works</span>
+                  <span className="tiny mono">{t("howItWorks")}</span>
                 </div>
-                <p className="proof-skill">Say what you did</p>
+                <p className="proof-skill">{t("sayWhatYouDid")}</p>
                 <p className="proof-quote">
-                  Work a shift, say what you handled in your own words, and a
-                  supervisor confirms it.
+                  {t("workShiftSay")}
                 </p>
                 <div className="proof-foot">
                   <span className="avatar">S</span>
                   <span>
-                    <strong>Confirmed skills only</strong>
-                    <small>Nothing is filled in until a supervisor confirms it</small>
+                    <strong>{t("confirmedSkillsOnly")}</strong>
+                    <small>{t("nothingFilled")}</small>
                   </span>
                 </div>
               </div>
@@ -74,32 +75,31 @@ export default function Home() {
 
           <div className="hero-lede">
             <div>
-              <span className="label">The problem</span>
+              <span className="label">{t("problem")}</span>
               <p>
-                Event work creates real skills. Then the tent comes down and none of it
-                appears on paper.
+                {t("problemBody")}
               </p>
             </div>
             <div>
-              <span className="label">The promise</span>
+              <span className="label">{t("promise")}</span>
               <p>
-                Speak it. A supervisor confirms it. An employer trusts the result.
+                {t("speakVerifyShare")}
               </p>
             </div>
           </div>
 
           <div className="hero-facts">
             <div>
-              <span>Open shifts</span>
-              <b>{shifts.length} this season</b>
+              <span>{t("openShiftsCount")}</span>
+              <b>{shifts.length} {t("thisSeason")}</b>
             </div>
             <div>
-              <span>Your passport</span>
-              <b>{verified.length} confirmed skills</b>
+              <span>{t("yourPassport")}</span>
+              <b>{verified.length} {t("confirmedSkillsCount")}</b>
             </div>
             <div>
-              <span>Waiting</span>
-              <b>{myPending.length} proof requests</b>
+              <span>{t("waiting")}</span>
+              <b>{myPending.length} {t("proofRequests")}</b>
             </div>
           </div>
         </div>
@@ -117,39 +117,35 @@ export default function Home() {
         <div className="container">
           <SectionHead
             num="01"
-            eyebrow="The problem"
-            title="The record disappears when the event ends."
-            lede="A three-day festival creates real skills: set-up, crowd care, sound checks, cash handling. Then the crew disperses, and none of it appears on paper."
+            eyebrow={t("problem")}
+            title={t("recordDisappearsTitle")}
+            lede={t("recordDisappearsLede")}
           />
           <div className="grid three">
             <article className="card problem-card">
-              <span className="num">01 · No trace</span>
-              <h3>No trace</h3>
+              <span className="num">{t("noTraceNum")}</span>
+              <h3>{t("noTraceTitle")}</h3>
               <p>
-                Seasonal work is paid, supervised and real, but it leaves no CV line, no
-                reference and no record of what the young person did.
+                {t("noTraceBody")}
               </p>
             </article>
             <article className="card problem-card">
-              <span className="num">02 · No witness</span>
-              <h3>No witness</h3>
+              <span className="num">{t("noWitnessNum")}</span>
+              <h3>{t("noWitnessTitle")}</h3>
               <p>
-                A supervisor sees the work firsthand. That memory is not captured, so a
-                strong shift counts the same as a no-show.
+                {t("noWitnessBody")}
               </p>
             </article>
             <article className="card problem-card">
-              <span className="num">03 · No trust</span>
-              <h3>No trust</h3>
+              <span className="num">{t("noTrustNum")}</span>
+              <h3>{t("noTrustTitle")}</h3>
               <p>
-                Employers cannot test a claim from a short event. Without a witness, a
-                skill list is only a promise.
+                {t("noTrustBody")}
               </p>
             </article>
           </div>
           <div className="callout mt-lg">
-            <b>The issue is not a lack of experience. It is a lack of portable
-            evidence.</b>
+            <b>{t("issueCallout")}</b>
           </div>
         </div>
       </section>
@@ -158,49 +154,46 @@ export default function Home() {
         <div className="container">
           <SectionHead
             num="02"
-            eyebrow="The idea"
-            title="Speak. Verify. Share."
-            lede="Three steps, built around the person who already watched the work."
+            eyebrow={t("ideaEyebrow")}
+            title={t("speakVerifyShareTitle")}
+            lede={t("threeStepsLede")}
           />
           <div className="steps">
             <article className="step">
               <div className="step-top">
-                <b>Speak</b>
-                <span>Stage 01</span>
+                <b>{t("speakStage")}</b>
+                <span>{t("stage01")}</span>
               </div>
               <div className="step-body">
                 <p>
-                  After a shift, the young worker records a short statement: what they
-                  did, and one moment they handled. Twenty seconds is enough.
+                  {t("speakBody")}
                 </p>
               </div>
-              <div className="step-out">Creates → a structured shift record</div>
+              <div className="step-out">{t("createsShiftRecord")}</div>
             </article>
             <article className="step">
               <div className="step-top">
-                <b>Verify</b>
-                <span>Stage 02</span>
+                <b>{t("verifyStage")}</b>
+                <span>{t("stage02")}</span>
               </div>
               <div className="step-body">
                 <p>
-                  The shift supervisor gets one request. They confirm the skill, set the
-                  level, and add one line of witness evidence.
+                  {t("verifyBody")}
                 </p>
               </div>
-              <div className="step-out">Creates → a timestamped confirmation</div>
+              <div className="step-out">{t("createsTimestamped")}</div>
             </article>
             <article className="step">
               <div className="step-top">
-                <b>Share</b>
-                <span>Stage 03</span>
+                <b>{t("shareStage")}</b>
+                <span>{t("stage03")}</span>
               </div>
               <div className="step-body">
                 <p>
-                  The passport shows confirmed skills, not self-ratings. The worker shares
-                  one link with an employer or a school.
+                  {t("shareBody")}
                 </p>
               </div>
-              <div className="step-out">Creates → a shareable passport</div>
+              <div className="step-out">{t("createsShareable")}</div>
             </article>
           </div>
         </div>
@@ -210,52 +203,50 @@ export default function Home() {
         <div className="container">
           <SectionHead
             num="03"
-            eyebrow="The passport"
-            title="Proof a supervisor will put their name on."
-            lede="Every line carries the shift, the date, the level and the person who confirmed it."
+            eyebrow={t("passportEyebrow")}
+            title={t("passportTitle")}
+            lede={t("passportLede")}
           />
           <div className="split">
             <div>
               <div className="check-list">
                 <p>
-                  <span className="check">■</span> Confirmed by a named supervisor, not
-                  by the worker
+                  <span className="check">■</span> {t("confirmedByNamedSupervisor")}
                 </p>
                 <p>
-                  <span className="check">■</span> Tied to a dated shift and a real event
+                  <span className="check">■</span> {t("tiedToDatedShift")}
                 </p>
                 <p>
-                  <span className="check">■</span> One link, readable by an employer in
-                  under a minute
+                  <span className="check">■</span> {t("oneLinkReadable")}
                 </p>
                 <p>
-                  <span className="check">■</span> No CV writing, no long form
+                  <span className="check">■</span> {t("noCvWriting")}
                 </p>
               </div>
               <Link to="/passport" className="btn btn-primary">
-                Open the sample passport
+                {t("openSamplePassport")}
               </Link>
             </div>
 
             <div className="passport-preview">
               <div className="pp-head">
-                <span>Proof-of-work passport</span>
+                <span>{t("passportLabel")}</span>
                 <span className="mono tiny">{passportNumber}</span>
               </div>
               <div className="pp-body">
-                <h3 className="pp-name">Mariam Al Hosani</h3>
-                <p className="pp-meta">19 · Madinat Zayed · Al Dhafra Secondary School</p>
+                <h3 className="pp-name">{t("mariamName")}</h3>
+                <p className="pp-meta">{t("mariamMeta")}</p>
                 <div className="pp-skill">
                   <div>
-                    <strong>No skills yet</strong>
-                    <small>Skills appear after a supervisor confirms them</small>
+                    <strong>{t("noSkillsYetCard")}</strong>
+                    <small>{t("skillsAppear")}</small>
                   </div>
                 </div>
                 <div className="pp-foot">
                   <span className="avatar">MA</span>
                   <span>
-                    <strong>Witnessed, not self-rated.</strong>
-                    <small>{verified.length} skills confirmed · 0 disputed</small>
+                    <strong>{t("witnessedNotSelfRated")}</strong>
+                    <small>{verified.length} {t("skillsConfirmedSuffix")} · 0 {t("disputed")}</small>
                   </span>
                 </div>
               </div>
@@ -268,30 +259,30 @@ export default function Home() {
         <div className="container">
           <SectionHead
             num="04"
-            eyebrow="The test"
-            title="Will supervisors confirm, and will employers trust the result?"
+            eyebrow={t("testEyebrow")}
+            title={t("testTitle")}
           />
           <div className="stats">
             <div>
               <b>60%</b>
-              <span>Target confirm rate in 72 hours</span>
+              <span>{t("targetConfirmRate")}</span>
             </div>
             <div>
               <b>3 of 5</b>
-              <span>Employers who say it changes a hire</span>
+              <span>{t("employersSayChangesHire")}</span>
             </div>
             <div>
               <b>{verified.length}</b>
-              <span>Skills on your passport</span>
+              <span>{t("skillsOnYourPassport")}</span>
             </div>
             <div>
               <b>{myPending.length}</b>
-              <span>Requests with a supervisor</span>
+              <span>{t("requestsWithSupervisor")}</span>
             </div>
           </div>
           <div className="statement mt-lg">
-            <span className="label">The open question</span>
-            <p>“Will supervisors confirm, and will employers trust the result?”</p>
+            <span className="label">{t("openQuestionLabel")}</span>
+            <p>“{t("testTitle")}”</p>
           </div>
         </div>
       </section>
@@ -300,18 +291,18 @@ export default function Home() {
         <div className="container">
           <div className="cta-band">
             <div>
-              <p className="label">Start</p>
-              <h2 className="display">Your next shift can count twice.</h2>
+              <p className="label">{t("startLabel")}</p>
+              <h2 className="display">{t("nextShiftCountTwice")}</h2>
               <p>
-                Once in wages today. Once as proof you can carry tomorrow.
+                {t("onceWagesOnceProof")}
               </p>
             </div>
             <div className="cta-actions">
               <Link to="/shifts" className="btn btn-cream">
-                Browse shifts
+                {t("browseShifts")}
               </Link>
               <Link to="/path" className="btn btn-outline-cream">
-                Add a proof
+                {t("addProof")}
               </Link>
             </div>
           </div>

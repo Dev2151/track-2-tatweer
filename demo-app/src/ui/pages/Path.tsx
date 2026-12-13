@@ -6,6 +6,7 @@ import { useApp } from "../useApp";
 import type { ExtractReply, Level } from "../../api/types";
 import { messageOf } from "../../api/client";
 import { useLanguage } from "../language";
+import { useT } from "../i18n";
 import { readSaved, saveText } from "../browserSave";
 import { Whisper, transcribeBlob, type WhisperProgress } from "../../adapters/whisper";
 
@@ -36,13 +37,19 @@ function readDraft(): ProofDraft | null {
   }
 }
 
+function levelLabel(l: Level, t: (k: any) => string) {
+  if (l === "Assisted") return t("assistedLevel");
+  if (l === "Worked alone") return t("workedAloneLevel");
+  return t("ledOthersLevel");
+}
+
 export default function Path() {
   const { data, extract, submitProof } = useApp();
   const { shifts, verified, completedShifts } = data;
   const { lang, speechLang } = useLanguage();
+  const t = useT();
   const [extracted, setExtracted] = useState<ExtractReply | null>(null);
 
-  // This browser remembers the draft, so a closed tab does not lose typing.
   const [draft] = useState<ProofDraft | null>(readDraft);
   const draftShift =
     draft?.shiftId && completedShifts.some((s) => s.id === draft.shiftId)
@@ -68,7 +75,6 @@ export default function Path() {
 
   const myProofs = data.myProofs;
 
-  // The API reads the spoken text and picks the skill and the level.
   async function runExtract(text: string) {
     if (!shift) return;
     try {
@@ -78,8 +84,6 @@ export default function Path() {
       if (draft.levelMatched) setLevel(draft.level);
       const record = draft.record;
       if (record && record.verified) {
-        // The record keeps the words one to one. Put it back in the field, but
-        // only when the field still holds exactly those words.
         setStatement((prev) => (prev.trim() === record.said.trim() ? record.text : prev));
       }
     } catch (e) {
@@ -89,7 +93,6 @@ export default function Path() {
 
   useEffect(() => {
     statementRef.current = statement;
-    // Save every keystroke in this browser right away.
     saveText(
       DRAFT_KEY,
       JSON.stringify({ shiftId, skill, level, statement } satisfies ProofDraft),
@@ -98,10 +101,7 @@ export default function Path() {
 
   useEffect(() => {
     if (!shift) return;
-    // Keep the saved skill when it still fits this shift. Otherwise take
-    // the first skill of the shift.
     if (!shift.skills.includes(skill)) setSkill(shift.skills[0]);
-    // A draft from the old shift does not describe the new one.
     setExtracted(null);
   }, [shiftId]);
 
@@ -112,7 +112,6 @@ export default function Path() {
       } catch {
         // ignore
       }
-      // Leaving the page must close the microphone and stop the model.
       try {
         const mr = mediaRef.current;
         if (mr) {
@@ -131,7 +130,7 @@ export default function Path() {
     const SpeechRec =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      setError("This browser cannot record speech. Type your statement instead.");
+      setError(t("browserCannotRecordSpeech" as any));
       return;
     }
     if (listening) {
@@ -139,7 +138,6 @@ export default function Path() {
       setListening(false);
       return;
     }
-    // One microphone at a time.
     try {
       if (mediaRef.current && mediaRef.current.state !== "inactive") mediaRef.current.stop();
     } catch {
@@ -158,16 +156,13 @@ export default function Path() {
     };
     rec.onend = () => {
       setListening(false);
-      // Turn the spoken text into a structured draft (skill, level).
-      // Read the text from the ref: React can run a state updater twice, and
-      // a second run must not add another draft.
       const spoken = statementRef.current;
       if (!spoken.trim()) return;
       void runExtract(spoken);
     };
     rec.onerror = () => {
       setListening(false);
-      setError("Microphone was blocked. Type your statement instead.");
+      setError(t("microphoneBlocked" as any));
     };
     rec.start();
     recRef.current = rec;
@@ -182,10 +177,9 @@ export default function Path() {
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("This browser cannot record audio. Type your statement instead.");
+      setError(t("browserCannotRecordAudio" as any));
       return;
     }
-    // One microphone at a time.
     try {
       recRef.current?.stop();
     } catch {
@@ -198,10 +192,9 @@ export default function Path() {
         try {
           mr = new MediaRecorder(stream);
         } catch {
-          // Do not leave the microphone open when the recorder cannot start.
           stream.getTracks().forEach((t) => t.stop());
           setListening(false);
-          setError("This browser cannot record audio. Type your statement instead.");
+          setError(t("browserCannotRecordAudio" as any));
           return;
         }
         chunksRef.current = [];
@@ -220,17 +213,15 @@ export default function Path() {
                 if (typeof p?.progress === "number") setWhisperProgress(p.progress);
               });
             }
-            // Load the model first so we can show a progress bar and fall back.
             setWhisperStatus("loading");
             setWhisperProgress(0);
             try {
               await whisperRef.current.load();
             } catch (loadErr: any) {
-              // Fall back to the browser speech API.
               whisperRef.current = null;
               setUseLocal(false);
               setWhisperStatus("");
-              setError("Local model failed to load. Switched to browser speech. Click Speak it again.");
+              setError(t("localModelFailedLoad" as any));
               return;
             }
             setWhisperStatus("transcribing");
@@ -240,13 +231,13 @@ export default function Path() {
               lang === "ar" ? "arabic" : "english",
             );
             if (!text.trim()) {
-              setError("No speech was found. Try again or type your statement.");
+              setError(t("noSpeechFound" as any));
               return;
             }
             setStatement((prev) => `${prev} ${text}`.trim());
             await runExtract(text);
           } catch (e: any) {
-            setError(e?.message || "Local model failed. Type your statement instead.");
+            setError(e?.message || t("localModelFailed" as any));
           } finally {
             setWhisperStatus("");
           }
@@ -258,7 +249,7 @@ export default function Path() {
       })
       .catch(() => {
         setListening(false);
-        setError("Microphone was blocked. Type your statement instead.");
+        setError(t("microphoneBlocked" as any));
       });
   }
 
@@ -266,20 +257,17 @@ export default function Path() {
     e.preventDefault();
     if (!shift || !skill) return;
     try {
-      // The API checks the word count, the skill and the level.
       await submitProof({ shiftId, skill, statement: statement.trim(), level });
-      // Sent. Clear the saved draft so it does not come back next time.
       saveText(DRAFT_KEY, "");
       setStatement("");
       setExtracted(null);
       setError("");
-      setToast("Proof sent to the supervisor. You can follow it below.");
+      setToast(t("proofSentToast" as any));
     } catch (err) {
       setError(messageOf(err));
     }
   }
 
-  // Dev-only hook for testing Whisper with real audio files.
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     (window as any).__whisperTest = async (url: string, lang: string, model?: string) => {
@@ -299,33 +287,31 @@ export default function Path() {
     <div className="page container">
       <div className="page-head">
         <div>
-          <p className="eyebrow">My path</p>
-          <h1 className="display page-title">Say what you did.</h1>
+          <p className="eyebrow">{t("myPath")}</p>
+          <h1 className="display page-title">{t("sayWhatYouDid")}</h1>
           <p className="lede">
-            Pick a shift you worked, say what you handled, and send it to the supervisor
-            who saw you.
+            {t("pickShiftWorkedLede" as any)}
           </p>
         </div>
         <Link to="/passport" className="btn btn-ghost">
-          Open passport
+          {t("openPassportBtn")}
         </Link>
       </div>
 
       <div className="path-grid">
         <section className="card form-card">
           <div className="card-head">
-            <h2>New proof</h2>
+            <h2>{t("newProof")}</h2>
             <span className="tiny muted">
-              {completedShifts.length} completed shift
-              {completedShifts.length === 1 ? "" : "s"} available
+              {completedShifts.length} {completedShifts.length === 1 ? t("completedShift" as any) : t("completedShiftsPlural" as any)} {t("available" as any)}
             </span>
           </div>
 
           <form onSubmit={onSubmit}>
             <label className="field block">
-              <span>Shift you worked</span>
+              <span>{t("shiftYouWorked" as any)}</span>
               <select value={shiftId} onChange={(e) => setShiftId(e.target.value)}>
-                <option value="">Pick a shift you worked</option>
+                <option value="">{t("pickAShiftYouWorked" as any)}</option>
                 {completedShifts.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.role} · {formatDate(s.date)}
@@ -336,12 +322,12 @@ export default function Path() {
 
             {shift && (
               <p className="form-context">
-                {shift.event} · supervisor {shift.supervisor.name}
+                {shift.event} · {t("shiftContext" as any)} {shift.supervisor.name}
               </p>
             )}
 
             <div className="field block">
-              <span>Skill to prove</span>
+              <span>{t("skillToProve")}</span>
               <div className="chip-row">
                 {shift?.skills.map((sk) => (
                   <button
@@ -357,21 +343,20 @@ export default function Path() {
             </div>
 
             <div className="field block">
-              <span>What you did</span>
+              <span>{t("whatYouDid")}</span>
               <textarea
                 rows={5}
                 value={statement}
                 onChange={(e) => setStatement(e.target.value)}
-                placeholder="One task and one moment you handled. For example: I set up twelve tables before gates opened. When the shade cloth tore, I found tape and fixed it before the first family arrived."
+                placeholder={t("statementPlaceholder" as any)}
               />
               <div className="field-foot">
-                <span className="tiny muted">{wordCount} words</span>
+                <span className="tiny muted">{wordCount} {t("words")}</span>
                 <label className="tiny" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
                   <input
                     type="checkbox"
                     checked={useLocal}
                     onChange={(e) => {
-                      // A mode switch must close the open microphone.
                       if (listening) {
                         try {
                           recRef.current?.stop();
@@ -390,7 +375,7 @@ export default function Path() {
                       setUseLocal(e.target.checked);
                     }}
                   />
-                  Use local model
+                  {t("useLocalModel" as any)}
                 </label>
                 <button
                   type="button"
@@ -399,12 +384,12 @@ export default function Path() {
                   disabled={whisperStatus === "loading" || whisperStatus === "transcribing"}
                 >
                   {whisperStatus === "loading"
-                    ? `Loading model… ${Math.round(whisperProgress)}%`
+                    ? `${t("loadingModel" as any)} ${Math.round(whisperProgress)}%`
                     : whisperStatus === "transcribing"
-                      ? `Transcribing…`
+                      ? t("transcribing" as any)
                       : listening
-                        ? "● Stop recording"
-                        : "◉ Speak it"}
+                        ? t("stopRecordingButton" as any)
+                        : t("speakButton" as any)}
                 </button>
               </div>
               {(whisperStatus === "loading" || whisperStatus === "transcribing") ? (
@@ -433,19 +418,19 @@ export default function Path() {
             {extracted && (
               <div className="card" style={{ marginTop: "0.5rem" }}>
                 <p className="tiny muted" style={{ margin: 0 }}>
-                  Extracted from speech (voice to JSON):
+                  {t("extractedFromSpeech" as any)}
                   {extracted.record
-                    ? " the words are kept one to one."
-                    : " the statement model is not running, so the words are as said."}
+                    ? t("wordsKeptVerbatim" as any)
+                    : t("statementModelNotRunning" as any)}
                 </p>
                 {!extracted.skillMatched && (
                   <p className="tiny" style={{ margin: "0.25rem 0 0" }}>
-                    No skill word was found. Pick the skill yourself below.
+                    {t("noSkillWordFound" as any)}
                   </p>
                 )}
                 {!extracted.levelMatched && (
                   <p className="tiny" style={{ margin: "0.15rem 0 0" }}>
-                    No level word was found. Keep the level you picked.
+                    {t("noLevelWordFound" as any)}
                   </p>
                 )}
                 <pre className="tiny" style={{ margin: "0.4rem 0 0", whiteSpace: "pre-wrap" }}>
@@ -463,7 +448,7 @@ export default function Path() {
             )}
 
             <div className="field block">
-              <span>Your level on this skill</span>
+              <span>{t("yourLevel")}</span>
               <div className="radio-row">
                 {LEVELS.map((l) => (
                   <label key={l} className={level === l ? "radio selected" : "radio"}>
@@ -473,12 +458,12 @@ export default function Path() {
                       checked={level === l}
                       onChange={() => setLevel(l)}
                     />
-                    {l}
+                    {levelLabel(l, t)}
                   </label>
                 ))}
               </div>
               <p className="tiny muted">
-                The supervisor can change this when they confirm.
+                {t("supervisorCanChange")}
               </p>
             </div>
 
@@ -496,25 +481,25 @@ export default function Path() {
                   setError("");
                 }}
               >
-                Clear saved draft
+                {t("clearDraft")}
               </button>
             )}
             <button
               className="btn btn-primary"
               disabled={!shift || !skill || !statement.trim()}
             >
-              Send to supervisor
+              {t("sendToSupervisor")}
             </button>
           </form>
         </section>
 
         <aside className="path-side">
           <div className="card">
-            <h3>Your proof queue</h3>
+            <h3>{t("proofQueue")}</h3>
             <div className="queue">
               {myProofs.length === 0 && (
                 <p className="muted small">
-                  No proofs yet. Add your first one on the left.
+                  {t("noProofsYet")}
                 </p>
               )}
               {myProofs.map((p) => {
@@ -530,9 +515,9 @@ export default function Path() {
                     {p.status === "confirmed" ? (
                       <VerifiedBadge />
                     ) : p.status === "pending" ? (
-                      <span className="pending-badge">Pending</span>
+                      <span className="pending-badge">{t("pending" as any)}</span>
                     ) : (
-                      <span className="status-chip muted">Declined</span>
+                      <span className="status-chip muted">{t("declinedStatus" as any)}</span>
                     )}
                   </div>
                 );
@@ -541,9 +526,9 @@ export default function Path() {
           </div>
 
           <div className="card">
-            <h3>Confirmed skills</h3>
+            <h3>{t("confirmedSkills")}</h3>
             {verified.length === 0 ? (
-              <p className="muted small">No confirmed skills yet.</p>
+              <p className="muted small">{t("noSkillsYet")}</p>
             ) : (
               <ul className="mini-list">
                 {verified.map((p) => (
@@ -552,7 +537,7 @@ export default function Path() {
                     <span>
                       <strong>{p.skill}</strong>
                       <small>
-                        {p.supervisor.name} · {p.level}
+                        {p.supervisor.name} · {levelLabel(p.level as Level, t)}
                       </small>
                     </span>
                   </li>
@@ -560,22 +545,21 @@ export default function Path() {
               </ul>
             )}
             <Link to="/passport" className="text-link">
-              View the full passport →
+              {t("viewFullPassport")} →
             </Link>
           </div>
 
           <div className="tip-card">
-            <h4>A good statement</h4>
+            <h4>{t("goodStatement")}</h4>
             <p>
-              Name the task, the number and the moment you decided something. Keep it
-              under a minute. The supervisor only needs to recognise the work.
+              {t("goodStatementBody")}
             </p>
           </div>
         </aside>
       </div>
 
       <section className="section-sm">
-        <h2 className="sub-title">Shifts you worked</h2>
+        <h2 className="sub-title">{t("shiftsYouWorked" as any)}</h2>
         <div className="grid two">
           {completedShifts.map((s) => (
             <div className="card worked-card" key={s.id}>
@@ -598,7 +582,7 @@ export default function Path() {
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
               >
-                Use this shift in a proof →
+                {t("useThisShiftInProof" as any)}
               </button>
             </div>
           ))}

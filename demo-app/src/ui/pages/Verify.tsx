@@ -6,6 +6,8 @@ import { useApp } from "../useApp";
 import { messageOf } from "../../api/client";
 import type { Level } from "../../api/types";
 import { readSaved, saveText } from "../browserSave";
+import { useT } from "../i18n";
+import { useLanguage } from "../language";
 
 const NOTES_KEY = "shawarma.witness-notes.v1";
 
@@ -15,10 +17,17 @@ function initialsOf(name: string) {
   return name.split(" ").map((w) => w[0]).join("").slice(0, 2);
 }
 
+function levelLabel(l: Level, t: (k: any) => string) {
+  if (l === "Assisted") return t("assistedLevel");
+  if (l === "Worked alone") return t("workedAloneLevel");
+  return t("ledOthersLevel");
+}
+
 export default function Verify() {
   const { data, confirmProof, declineProof, setActingSupervisor } = useApp();
+  const t = useT();
+  const { lang } = useLanguage();
   const { inbox, shifts, supervisors, actingSupervisor, history, counts } = data;
-  // The demo has no login. This switch shows what one named supervisor sees.
   const me = supervisors.find((s) => s.name === actingSupervisor) ?? supervisors[0];
   const [toast, setToast] = useState("");
   const [openId, setOpenId] = useState<string | null>(inbox[0]?.id ?? null);
@@ -54,17 +63,17 @@ export default function Verify() {
           </svg>
         </div>
         <div>
-          <p className="eyebrow">Supervisor view</p>
-          <h1 className="display page-title">One request. One tap.</h1>
+          <p className="eyebrow">{t("supervisorView")}</p>
+          <h1 className="display page-title">{t("oneRequestOneTap")}</h1>
           <p className="lede">
-            You see the statement, the shift and the skill. Confirm only what you saw.
+            {t("youSeeStatement" as any)}
           </p>
         </div>
         <div className="supervisor-id">
           <span className="avatar">{initialsOf(me.name)}</span>
           <span>
             <label className="tiny" htmlFor="acting-supervisor">
-              Demo: signed in as
+              {t("demoSignedInAs" as any)}
             </label>
             <select
               id="acting-supervisor"
@@ -91,30 +100,30 @@ export default function Verify() {
       <div className="verify-stats">
         <div>
           <span className="mono">{inbox.length}</span>
-          <small>waiting for you</small>
+          <small>{t("waitingForYou")}</small>
         </div>
         <div>
           <span className="mono">{counts.confirmed}</span>
-          <small>confirmed</small>
+          <small>{t("confirmed")}</small>
         </div>
         <div>
           <span className="mono">72h</span>
-          <small>target response</small>
+          <small>{t("targetResponse")}</small>
         </div>
         <div>
           <span className="mono">{counts.declined}</span>
-          <small>declined</small>
+          <small>{t("declined")}</small>
         </div>
       </div>
 
-      <h2 className="sub-title">Requests</h2>
+      <h2 className="sub-title">{t("requests")}</h2>
 
       {inbox.length === 0 && (
         <div className="card empty-state">
-          <h3>Inbox clear</h3>
-          <p>New proof requests will appear here.</p>
+          <h3>{t("inboxClear")}</h3>
+          <p>{t("newProofRequestsAppear")}</p>
           <Link to="/path" className="btn btn-ghost">
-            Add a demo proof
+            {t("addDemoProof" as any)}
           </Link>
         </div>
       )}
@@ -143,9 +152,9 @@ export default function Verify() {
                   </p>
                 </div>
                 <div className="verify-skill">
-                  <span className="eyebrow">Skill</span>
+                  <span className="eyebrow">{t("skill")}</span>
                   <strong>{p.skill}</strong>
-                  <small>{p.level} · self-rated</small>
+                  <small>{levelLabel(p.level as Level, t)} · {t("selfRated" as any)}</small>
                 </div>
               </div>
 
@@ -153,11 +162,11 @@ export default function Verify() {
 
               <div className="verify-foot">
                 <span className="tiny muted">
-                  Shift: {shift?.role} · {p.supervisor.org}
+                  {t("shiftContext" as any)}: {shift?.role} · {p.supervisor.org}
                 </span>
                 {!isOpen && (
                   <button className="btn btn-primary btn-sm" onClick={() => setOpenId(p.id)}>
-                    Review
+                    {t("review")}
                   </button>
                 )}
               </div>
@@ -166,7 +175,7 @@ export default function Verify() {
                 <div className="confirm-panel">
                   <div className="confirm-grid">
                     <div className="field block">
-                      <span>Confirm the level you saw</span>
+                      <span>{t("confirmTheLevelYouSaw" as any)}</span>
                       <div className="radio-row">
                         {LEVELS.map((l) => (
                           <label
@@ -181,19 +190,19 @@ export default function Verify() {
                                 setLevels((prev) => ({ ...prev, [p.id]: l }))
                               }
                             />
-                            {l}
+                            {levelLabel(l, t)}
                           </label>
                         ))}
                       </div>
                     </div>
                     <label className="field block">
-                      <span>Witness note (optional)</span>
+                      <span>{t("witnessNoteOptional" as any)}</span>
                       <input
                         value={notes[p.id] ?? ""}
                         onChange={(e) =>
                           setNotes((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        placeholder="One line on what you saw"
+                        placeholder={t("oneLineOnWhatYouSaw" as any)}
                       />
                     </label>
                   </div>
@@ -202,8 +211,6 @@ export default function Verify() {
                       className="btn btn-primary"
                       disabled={p.workerName === me.name}
                       onClick={() => {
-                        // The name of the person who clicks is saved, not the
-                        // name on the shift.
                         void confirmProof(p.id, me.name, level, notes[p.id])
                           .then(() => {
                             setOpenId(null);
@@ -212,12 +219,12 @@ export default function Verify() {
                               delete next[p.id];
                               return next;
                             });
-                            setToast(`Confirmed ${p.skill} for ${p.workerName}.`);
+                            setToast(`${t("confirmedToast" as any)} ${p.skill} ${lang === "ar" ? "لـ" : "for"} ${p.workerName}.`);
                           })
                           .catch((err) => setToast(messageOf(err)));
                       }}
                     >
-                      Confirm skill
+                      {t("confirmSkill")}
                     </button>
                     <button
                       className="btn btn-ghost"
@@ -225,15 +232,15 @@ export default function Verify() {
                         void declineProof(p.id)
                           .then(() => {
                             setOpenId(null);
-                            setToast(`Declined ${p.skill}. The worker can send it again.`);
+                            setToast(`${t("declinedToast" as any)} ${p.skill}. ${lang === "ar" ? "يمكن للعامل إرساله مرة أخرى." : "The worker can send it again."}`);
                           })
                           .catch((err) => setToast(messageOf(err)));
                       }}
                     >
-                      Decline
+                      {t("decline")}
                     </button>
                     <span className="tiny muted">
-                      Your name is attached to this confirmation.
+                      {t("yourNameAttached" as any)}
                     </span>
                   </div>
                 </div>
@@ -243,9 +250,9 @@ export default function Verify() {
         })}
       </div>
 
-      <h2 className="sub-title">Recently confirmed</h2>
+      <h2 className="sub-title">{t("recentlyConfirmed")}</h2>
       <div className="history-list">
-        {history.length === 0 && <p className="muted small">No confirmations yet.</p>}
+        {history.length === 0 && <p className="muted small">{t("noConfirmationsYet")}</p>}
         {history.map((p) => (
           <div className="history-row" key={p.id}>
             <div>
@@ -253,12 +260,12 @@ export default function Verify() {
                 {p.workerName} · {p.skill}
               </strong>
               <small>
-                {p.supervisor.name} · {p.level} ·{" "}
+                {p.supervisor.name} · {levelLabel(p.level as Level, t)} ·{" "}
                 {p.confirmedAt ? formatLongDate(p.confirmedAt) : "—"}
               </small>
               {p.witnessNote && <p className="witness-note">“{p.witnessNote}”</p>}
             </div>
-            <VerifiedBadge label={p.level} />
+            <VerifiedBadge label={levelLabel(p.level as Level, t)} />
           </div>
         ))}
       </div>

@@ -7,16 +7,19 @@ import { speak } from "../../adapters/speech";
 import { formatLongDate } from "../format";
 import { shareLink } from "../shareLink";
 import type { Passport as PassportData, PassportSkill } from "../../api/types";
+import { useT } from "../i18n";
+import { useLanguage } from "../language";
 
 export default function Passport() {
   const { data, share: makeShare, sharedPassport } = useApp();
   const [params] = useSearchParams();
   const token = params.get("d");
   const isShared = Boolean(token);
-  // A link from another phone opens a read-only copy from the API.
   const [shared, setShared] = useState<PassportData | null>(null);
   const [sharedFailed, setSharedFailed] = useState(false);
   const [toast, setToast] = useState("");
+  const t = useT();
+  const { lang } = useLanguage();
 
   useEffect(() => {
     setShared(null);
@@ -50,18 +53,15 @@ export default function Passport() {
 
   function readAloud() {
     const lines = [
-      `Passport for ${person.name}.`,
-      `${items.length} confirmed skills.`,
+      `${t("passportFor" as any)} ${person.name}.`,
+      `${items.length} ${t("confirmedSkillsCountSuffix" as any)}.`,
       ...items.map((p) => `${p.skill}. ${p.statement}`),
     ];
-    // The passport text is in English, so read it with an English voice.
-    const ok = speak(lines.join(" "), "en-US");
-    if (!ok) setToast("This browser cannot read aloud. Try Chrome or Edge.");
+    const ok = speak(lines.join(" "), lang === "ar" ? "ar-SA" : "en-US");
+    if (!ok) setToast(t("browserCannotReadAloud" as any));
   }
 
   async function share() {
-    // The API makes a token. The link shows the confirmed skills only, and the
-    // other person can only read it.
     let nextToken: string;
     try {
       nextToken = await makeShare();
@@ -72,9 +72,9 @@ export default function Passport() {
     const link = shareLink(window.location.href, nextToken);
     try {
       await navigator.clipboard.writeText(link);
-      setToast("Read-only link copied. Open it on another phone.");
+      setToast(t("readOnlyLinkCopied" as any));
     } catch {
-      setToast("Copy the address from the browser bar to share.");
+      setToast(t("copyAddressFromBar" as any));
     }
   }
 
@@ -82,11 +82,11 @@ export default function Passport() {
     return (
       <div className="page container">
         <div className="card empty-state">
-          <h3>{sharedFailed ? "This link is not valid" : "Opening the shared passport"}</h3>
+          <h3>{sharedFailed ? t("thisLinkNotValid" as any) : t("openingSharedPassport" as any)}</h3>
           <p className="muted">
             {sharedFailed
-              ? "Ask for a new link from the worker's passport."
-              : "Reading it from the API…"}
+              ? t("askForNewLink" as any)
+              : t("readingFromApi" as any)}
           </p>
         </div>
       </div>
@@ -104,27 +104,26 @@ export default function Passport() {
       <div className="page-head passport-head">
         <div>
           <p className="eyebrow">
-            {isShared ? "Shared passport · read only" : "Shareable passport"}
+            {isShared ? t("sharedPassportReadOnly" as any) : t("shareablePassportEyebrow" as any)}
           </p>
-          <h1 className="display page-title">Witnessed, not self-rated.</h1>
+          <h1 className="display page-title">{t("witnessedNotSelfRated")}</h1>
           {isShared && (
             <p className="lede">
-              You opened a shared link. It shows the confirmed skills only, and you
-              cannot change it.
+              {t("openedSharedLink" as any)}
             </p>
           )}
         </div>
         <div className="head-actions">
           {!isShared && (
             <button className="btn btn-ghost" onClick={share}>
-              Copy link
+              {t("copyLink" as any)}
             </button>
           )}
           <button className="btn btn-ghost" onClick={readAloud}>
-            Read aloud
+            {t("readAloud" as any)}
           </button>
           <button className="btn btn-primary" onClick={() => window.print()}>
-            Save as PDF
+            {t("saveAsPdf" as any)}
           </button>
         </div>
       </div>
@@ -133,7 +132,7 @@ export default function Passport() {
         <div className="passport-id">
           <div className="pid-top">
             <span className="brand-mark small-mark">S</span>
-            <span className="tiny mono">SHAWARMA · AL DHAFRA</span>
+            <span className="tiny mono">{t("shawarmaAlDhafra" as any)}</span>
             <span className="tiny mono">{number}</span>
           </div>
 
@@ -152,32 +151,31 @@ export default function Passport() {
           <p className="pid-tagline">“{person.tagline}”</p>
 
           <div className="pid-note">
-            <span className="label">What counts</span>
+            <span className="label">{t("whatCounts" as any)}</span>
             <p>
-              A skill appears here only after the supervisor who ran the shift
-              confirms it. The worker cannot edit a confirmation.
+              {t("whatCountsBody" as any)}
             </p>
           </div>
 
           <div className="pid-counts">
             <div>
               <strong>{items.length}</strong>
-              <small>confirmed skills</small>
+              <small>{t("confirmedSkills")}</small>
             </div>
             <div>
               <strong>{view.counts.pending}</strong>
-              <small>awaiting witness</small>
+              <small>{t("awaitingWitness" as any)}</small>
             </div>
             <div>
               <strong>{view.counts.disputed}</strong>
-              <small>disputed</small>
+              <small>{t("disputed")}</small>
             </div>
           </div>
 
           <div className="pid-foot">
             <div>
-              <small>Verified through</small>
-              <strong>Event supervisors, 2026–27</strong>
+              <small>{t("verifiedThrough" as any)}</small>
+              <strong>{t("eventSupervisors" as any)}</strong>
             </div>
             <div className="qr" aria-hidden>
               <span />
@@ -189,13 +187,16 @@ export default function Passport() {
         </div>
 
         <div className="passport-body">
-          <h2 className="passport-title">Confirmed skills</h2>
+          <h2 className="passport-title">{t("confirmedSkillsTitle" as any)}</h2>
           {items.length === 0 ? (
             <div className="empty-state">
-              <h3>No confirmed skills yet</h3>
+              <h3>{t("noConfirmedSkillsYetPassport" as any)}</h3>
               <p>
-                Send a proof from <Link to="/path">My path</Link>, then confirm it in
-                the supervisor inbox.
+                {lang === "ar" ? (
+                  <>أرسل إثباتاً من <Link to="/path">مساري</Link>، ثم أكده في صندوق المشرف.</>
+                ) : (
+                  <>Send a proof from <Link to="/path">My path</Link>, then confirm it in the supervisor inbox.</>
+                )}
               </p>
             </div>
           ) : (
@@ -210,7 +211,7 @@ export default function Passport() {
                       </p>
                     </div>
                     <div className="confirmed-tags">
-                      <span className="level-tag">{p.level}</span>
+                      <span className="level-tag">{p.level === "Assisted" ? t("assistedLevel") : p.level === "Worked alone" ? t("workedAloneLevel") : p.level === "Led others" ? t("ledOthersLevel") : p.level}</span>
                       <VerifiedBadge />
                     </div>
                   </div>
@@ -226,14 +227,14 @@ export default function Passport() {
                         .slice(0, 2)}
                     </span>
                     <span>
-                      <strong>Confirmed by {p.supervisor.name}</strong>
+                      <strong>{t("confirmedBy" as any)} {p.supervisor.name}</strong>
                       <small>
                         {p.supervisor.role} · {p.supervisor.org}
                       </small>
                     </span>
                   </div>
                   {p.witnessNote && (
-                    <p className="witness-note">Witness note: “{p.witnessNote}”</p>
+                    <p className="witness-note">{t("witnessNote" as any)}: “{p.witnessNote}”</p>
                   )}
                 </article>
               ))}
@@ -241,23 +242,20 @@ export default function Passport() {
           )}
 
           <div className="passport-note">
-            <h3>How to read this passport</h3>
+            <h3>{t("howToReadPassport" as any)}</h3>
             <ul>
               <li>
-                Each skill is confirmed by the supervisor who ran that shift. The worker
-                cannot edit a confirmation.
+                {t("skillConfirmedBySupervisor" as any)}
               </li>
               <li>
-                The level shows what the supervisor saw: <strong>Assisted</strong>,{" "}
-                <strong>Worked alone</strong> or <strong>Led others</strong>.
+                {lang === "ar" ? "المستوى يوضح ما رآه المشرف: بمساعدة، عمل بمفرده، أو قاد الآخرين." : <>The level shows what the supervisor saw: <strong>Assisted</strong>,{" "}<strong>Worked alone</strong> or <strong>Led others</strong>.</>}
               </li>
               <li>
-                A pending item is not a skill yet. It becomes proof only after a
-                confirmation.
+                {t("pendingNotYetSkill" as any)}
               </li>
             </ul>
             <p className="tiny muted">
-              Demo passport. Sample people and confirmations are used.
+              {t("demoPassportSample" as any)}
             </p>
           </div>
         </div>
@@ -265,15 +263,14 @@ export default function Passport() {
 
       <div className="employer-band">
         <div>
-          <p className="eyebrow">For employers</p>
-          <h2 className="display">Ask for the link, not the story.</h2>
+          <p className="eyebrow">{t("forEmployers" as any)}</p>
+          <h2 className="display">{t("askForLinkNotStory" as any)}</h2>
           <p className="lede">
-            One page shows what a young person did, when they did it, and who put their
-            name to it.
+            {t("onePageShows" as any)}
           </p>
         </div>
         <Link to="/verify" className="btn btn-cream">
-          See the supervisor side
+          {t("seeSupervisorSide" as any)}
         </Link>
       </div>
 

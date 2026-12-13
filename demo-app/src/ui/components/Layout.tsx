@@ -32,7 +32,7 @@ export default function Layout() {
             <span className="brand-mark">S</span>
             <span className="brand-text">
               <strong>Shawarma</strong>
-              <small>Proof of skill · Al Dhafra</small>
+              <small>{t("brandSub")}</small>
             </span>
           </Link>
           <nav className="nav" aria-label="Main">
@@ -74,22 +74,22 @@ export default function Layout() {
               <span className="brand-mark">S</span>
               <span className="brand-text">
                 <strong>Shawarma</strong>
-                <small>Proof of skill · Al Dhafra</small>
-              </span>
+                <small>{t("brandSub")}</small>
+            </span>
             </div>
             <p className="muted small">
               {t("promiseBody")}
             </p>
           </div>
           <div>
-            <h4>Product</h4>
-            <Link to="/shifts">Find a shift</Link>
-            <Link to="/path">My path</Link>
-            <Link to="/verify">Supervisor inbox</Link>
-            <Link to="/passport">Shareable passport</Link>
+            <h4>{t("product")}</h4>
+            <Link to="/shifts">{t("findShift")}</Link>
+            <Link to="/path">{t("navPath")}</Link>
+            <Link to="/verify">{t("supervisorInbox")}</Link>
+            <Link to="/passport">{t("shareablePassport")}</Link>
           </div>
           <div>
-            <h4>The team</h4>
+            <h4>{t("team")}</h4>
             <a href="https://github.com/Dev2151" target="_blank" rel="noreferrer">
               Dev2151
             </a>
@@ -99,17 +99,17 @@ export default function Layout() {
             <span className="muted small">Apache 2.0 · 2026</span>
           </div>
           <div>
-            <h4>Demo</h4>
+            <h4>{t("demo")}</h4>
             <p className="muted small">
-              {lang === "ar" ? "كل الأشخاص والورديات والتأكيدات هنا بيانات تجريبية. تُحفظ تغييراتك على خادم العرض." : "All people, shifts and confirmations here are sample data. Your changes are saved on the demo server."}
+              {t("demoNote")}
             </p>
             <button
               className="link-button"
               onClick={() => {
                 // One click must not wipe the demo by accident.
-                if (!window.confirm("Clear all demo changes and start again?")) return;
+                if (!window.confirm(t("resetConfirm"))) return;
                 void reset()
-                  .then(() => setToast("Demo data reset. The sample requests are back."))
+                  .then(() => setToast(t("resetDone")))
                   .catch((e) => setToast(messageOf(e)));
               }}
             >
@@ -118,8 +118,7 @@ export default function Layout() {
           </div>
         </div>
         <div className="container footer-note muted small">
-          Built from the Shawarma proposal. Speak it. A supervisor confirms it. An
-          employer trusts it.
+          {t("footerNote")}
         </div>
       </footer>
 

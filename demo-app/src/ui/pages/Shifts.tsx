@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Toast } from "../components/ui";
 import { formatDate } from "../format";
 import { useApp } from "../useApp";
+import { useLanguage } from "../language";
 import { useT } from "../i18n";
 import { messageOf } from "../../api/client";
 import { readSaved, saveText } from "../browserSave";
@@ -10,17 +11,15 @@ import { readSaved, saveText } from "../browserSave";
 export default function Shifts() {
   const { data, apply, markWorked } = useApp();
   const t = useT();
+  const { lang } = useLanguage();
   const { shifts, appliedIds, applications } = data;
-  // The API is the source of the list, so read the filter choices from it.
   const areas = useMemo(() => [...new Set(shifts.map((s) => s.area))], [shifts]);
   const categories = useMemo(() => [...new Set(shifts.map((s) => s.category))], [shifts]);
-  // This browser remembers the search, so it is still there next time.
   const [area, setArea] = useState<string>(() => readSaved("shawarma.shifts-area.v1") || "All areas");
   const [category, setCategory] = useState<string>(
     () => readSaved("shawarma.shifts-type.v1") || "All types",
   );
   const [query, setQuery] = useState(() => readSaved("shawarma.shifts-search.v1"));
-
   useEffect(() => saveText("shawarma.shifts-area.v1", area), [area]);
   useEffect(() => saveText("shawarma.shifts-type.v1", category), [category]);
   useEffect(() => saveText("shawarma.shifts-search.v1", query), [query]);
@@ -36,30 +35,40 @@ export default function Shifts() {
         .toLowerCase()
         .includes(q);
     });
-  }, [shifts, area, category, query]);
+  }, [shifts, area, category, query, t]);
 
   const myCount = applications.length;
+
+  const catLabel = (c: string) => {
+    switch (c) {
+      case "Events": return t("catEvents" as any);
+      case "Hospitality": return t("catHospitality" as any);
+      case "Logistics": return t("catLogistics" as any);
+      case "Media": return t("catMedia" as any);
+      case "Community": return t("catCommunity" as any);
+      default: return c;
+    }
+  };
 
   return (
     <div className="page container">
       <div className="page-head">
         <div>
-          <p className="eyebrow">Open shifts · December to February</p>
-          <h1 className="display page-title">Short shifts. Real skills.</h1>
+          <p className="eyebrow">{t("openShiftsDecFeb" as any)}</p>
+          <h1 className="display page-title">{t("shortShiftsRealSkills" as any)}</h1>
           <p className="lede">
-            Every shift has a named supervisor and a list of skills you can prove
-            afterwards. Pay is shown per hour.
+            {t("everyShiftHas" as any)}
           </p>
         </div>
         <div className="page-badge">
           <span className="mono">{String(myCount).padStart(2, "0")}</span>
-          <small>your shifts</small>
+          <small>{t("yourShifts")}</small>
         </div>
       </div>
 
       <div className="filters">
         <label className="field search-field">
-          <span className="sr-only">Search shifts</span>
+          <span className="sr-only">{t("searchShifts" as any)}</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -69,7 +78,7 @@ export default function Shifts() {
         <label className="field">
           <span>{t("area")}</span>
           <select value={area} onChange={(e) => setArea(e.target.value)}>
-            <option>{t("allAreas")}</option>
+            <option value="All areas">{t("allAreas")}</option>
             {areas.map((a) => (
               <option key={a}>{a}</option>
             ))}
@@ -78,14 +87,14 @@ export default function Shifts() {
         <label className="field">
           <span>{t("type")}</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option>{t("allTypes")}</option>
+            <option value="All types">{t("allTypes")}</option>
             {categories.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>{catLabel(c)}</option>
             ))}
           </select>
         </label>
         <div className="filter-count">
-          <span className="mono">{filtered.length}</span> shown
+          <span className="mono">{filtered.length}</span> {t("shown")}
         </div>
       </div>
 
@@ -95,7 +104,7 @@ export default function Shifts() {
           className={category === "All types" ? "cat-pill active" : "cat-pill"}
           onClick={() => setCategory("All types")}
         >
-          Popular
+          {t("popular")}
         </button>
         {categories.map((c) => (
           <button
@@ -104,7 +113,7 @@ export default function Shifts() {
             className={category === c ? "cat-pill active" : "cat-pill"}
             onClick={() => setCategory(c)}
           >
-            {c}
+            {catLabel(c)}
           </button>
         ))}
       </div>
@@ -126,8 +135,8 @@ export default function Shifts() {
 
               <div className="shift-body">
                 <div className="shift-top">
-                  <span className="tag">{s.category}</span>
-                  <span className="tiny muted">{s.slots} places</span>
+                  <span className="tag">{catLabel(s.category)}</span>
+                  <span className="tiny muted">{s.slots} {t("places" as any)}</span>
                 </div>
                 <h3>{s.role}</h3>
                 <p className="shift-event">{s.event}</p>
@@ -159,7 +168,7 @@ export default function Shifts() {
               <div className="shift-side">
                 <div className="rate">
                   <span className="mono">{s.rate}</span>
-                  <small>AED / hour</small>
+                  <small>{t("aedPerHour" as any)}</small>
                 </div>
                 <span className="tiny muted">{s.area}</span>
                 {done ? (
@@ -174,7 +183,7 @@ export default function Shifts() {
                           className="btn btn-ghost btn-sm"
                           onClick={() => {
                             void markWorked(s.id)
-                              .then(() => setToast(`Marked ${s.role} as worked. Now add proof on My path.`))
+                              .then(() => setToast(lang === "ar" ? `تم تحديد ${s.role} كمنجز. أضف إثباتاً في مساري.` : `Marked ${s.role} as worked. Now add proof on My path.`))
                               .catch((e) => setToast(messageOf(e)));
                           }}
                         >
@@ -188,7 +197,7 @@ export default function Shifts() {
                     className="btn btn-primary btn-sm"
                     onClick={() => {
                       void apply(s.id)
-                        .then(() => setToast(`Applied to ${s.role}. Check My path.`))
+                        .then(() => setToast(lang === "ar" ? `تم التقديم على ${s.role}. تحقق من مساري.` : `Applied to ${s.role}. Check My path.`))
                         .catch((e) => setToast(messageOf(e)));
                     }}
                   >
@@ -201,8 +210,8 @@ export default function Shifts() {
         })}
         {filtered.length === 0 && (
           <div className="empty-state card">
-            <h3>No shifts match these filters</h3>
-            <p>Clear the search or pick another area.</p>
+            <h3>{t("noShifts")}</h3>
+            <p>{t("clearSearchOrPick" as any)}</p>
             <button
               className="btn btn-ghost"
               onClick={() => {
@@ -211,7 +220,7 @@ export default function Shifts() {
                 setQuery("");
               }}
             >
-              Clear filters
+              {t("clearFilters")}
             </button>
           </div>
         )}
@@ -219,17 +228,15 @@ export default function Shifts() {
 
       <div className="explore-bar">
         <span>
-          Balance: <strong>{myCount} shifts</strong>
+          {t("balance")}: <strong>{myCount} {t("shiftsWord")}</strong>
         </span>
         <Link to="/path" className="btn btn-buy btn-sm">
-          Market →
+          {t("market")} →
         </Link>
       </div>
 
       <div className="notice">
-        <strong>How the record works:</strong> after you work a shift, the supervisor
-        gets a request to confirm what you did. That confirmation is what appears on
-        your passport.
+        <strong>{t("howRecordWorks")}:</strong> {t("howRecordWorksBody")}
       </div>
 
       {toast && <Toast message={toast} onDone={() => setToast("")} />}
