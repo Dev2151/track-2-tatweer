@@ -12,6 +12,14 @@ import type { Level, Proof, Shift, State } from "./types";
 
 const KEY = "shawarma.state.v1";
 
+// Two proofs sent in the same millisecond must not share an id. A shared id
+// would give React a duplicate key and confirm or decline the wrong proof.
+let proofSeq = 0;
+function nextProofId() {
+  proofSeq += 1;
+  return `p-${Date.now()}-${proofSeq}`;
+}
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
@@ -120,7 +128,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      // Private mode or a full disk must not crash the demo.
+    }
   }, [state]);
 
   const value = useMemo<Store>(() => {
@@ -141,7 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         dispatch({
           type: "submitProof",
           proof: {
-            id: `p-${Date.now()}`,
+            id: nextProofId(),
             workerName: state.worker.name,
             workerArea: state.worker.area,
             shiftId,
