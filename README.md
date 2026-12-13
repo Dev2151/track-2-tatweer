@@ -181,7 +181,11 @@ The unit's own log would record: each proof request, the supervisor's confirm/de
 
 English screen:
 
-![English screen](assets/screenshot-en.png)
+![English screen](assets/screenshot-en.jpg)
+
+Arabic screen (RTL):
+
+![Arabic screen](assets/screenshot-ar.jpg)
 
 ## 11. Team and licence
 
