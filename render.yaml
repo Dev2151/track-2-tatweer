@@ -1,0 +1,31 @@
+# Put the API online with Render, free plan.
+#
+# 1. Make an account at render.com and connect GitHub.
+# 2. New > Blueprint, pick this repository, apply.
+# 3. When the service is live, copy its address, for example
+#    https://shawarma-api.onrender.com.
+# 4. Set the repository variable API_BASE to that address plus /api, for example
+#    https://shawarma-api.onrender.com/api, then run the "Rebuild demo site"
+#    workflow. The Pages demo now talks to the API.
+#
+# The free plan sleeps after 15 minutes with no request. The first request after
+# that waits about 30 seconds. Open the demo once before the judges look, and
+# the service is awake.
+services:
+  - type: web
+    name: shawarma-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # A host must listen on all addresses, not only on the local one.
+      - key: HOST
+        value: 0.0.0.0
+      # The statement model needs Python, which this host has not got.
+      - key: CACTUS_DISABLED
+        value: "1"

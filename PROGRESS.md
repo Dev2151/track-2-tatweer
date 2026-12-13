@@ -182,9 +182,17 @@ the voice step waits for it.
 **The live demo**
 
 `app/` is the built front end for GitHub Pages. Pages serves files only, so the
-site needs the API on a public address. Set the repository variable `API_BASE` to
-that address, for example `https://api.example.com/api`, before the rebuild
-workflow runs. With no value, the site shows the "API is not connected" screen.
+site needs the API on a public address.
+
+1. On render.com, choose **New > Blueprint** and pick this repository. The
+   `render.yaml` file sets the service up: Node 24, `HOST=0.0.0.0`, the free plan.
+2. Copy the service address, for example `https://shawarma-api.onrender.com`.
+3. Set the repository variable `API_BASE` to that address plus `/api`.
+4. Run the **Rebuild demo site** workflow.
+
+With no `API_BASE` value, the site shows the "API is not connected" screen. The
+free plan sleeps after 15 minutes with no request, so open the demo once before
+the judges look. `server/README.md` has the same steps.
 
 The `Rebuild demo site` workflow runs the API tests, builds the front end and
 commits `app/` after a change to `demo-app/` or `server/`.

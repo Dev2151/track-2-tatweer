@@ -14,6 +14,8 @@ The demo has a Node API in `server/` and a React front end in `demo-app/`. The f
 
 Run the API with `npm start` in `server/`, then the front end with `npm run dev` in `demo-app/`.
 
+To put the API online, apply `render.yaml` on Render's free plan, then set the repository variable `API_BASE` to the service address plus `/api`. `server/README.md` has the steps.
+
 ## Team
 
 - Dev2151, github.com/Dev2151

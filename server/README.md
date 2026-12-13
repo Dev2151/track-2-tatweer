@@ -31,6 +31,28 @@ npm test         # the domain rules and the API
 
 The state file holds sample data only. It is not in git.
 
+## Put it online
+
+The front end on GitHub Pages needs the API on a public address that uses HTTPS.
+`render.yaml` at the top of the repository makes that one step on Render's free
+plan.
+
+1. Make an account at render.com. Connect your GitHub account.
+2. Choose **New > Blueprint**, pick `Dev2151/track-2-tatweer`, then apply.
+3. Wait for the service to go live. Copy its address, for example
+   `https://shawarma-api.onrender.com`.
+4. In GitHub, open the repository and go to **Settings > Secrets and variables >
+   Actions > Variables**. Add `API_BASE` with that address plus `/api`, for
+   example `https://shawarma-api.onrender.com/api`.
+5. Run the **Rebuild demo site** workflow. The Pages site now reads the API.
+
+The free plan sleeps after 15 minutes with no request. The first request after
+that takes about 30 seconds, so open the demo once before the judges look.
+
+The blueprint sets `HOST=0.0.0.0`, because a host must listen on all addresses,
+and `CACTUS_DISABLED=1`, because the host has no Python for the statement model.
+`server/Dockerfile` is there for a host that builds a container.
+
 ## Endpoints
 
 All replies are JSON. An error reply has the status `400`, `404` or `409` and the
