@@ -17,7 +17,7 @@ interface Context {
 function setCors(res: ServerResponse, origin: string) {
   res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Session");
   res.setHeader("Access-Control-Max-Age", "600");
 }
 
