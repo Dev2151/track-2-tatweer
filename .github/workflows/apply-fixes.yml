@@ -1,0 +1,46 @@
+name: apply-fixes
+
+on:
+  push:
+    branches: [finish-track-2]
+    paths:
+      - fixes.diff
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply the patch
+        run: git apply fixes.diff
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo-app/package-lock.json
+
+      - name: Install, test and build
+        working-directory: demo-app
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Copy the built site
+        run: |
+          rm -rf app
+          cp -r demo-app/dist app
+
+      - name: Commit and clean up
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q fixes.diff .github/workflows/apply-fixes.yml
+          git add -A app
+          git commit -m "Close the microphone on a mode switch and count declined proofs"
+          git push
