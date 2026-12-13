@@ -14,8 +14,8 @@
   --bw: 2px;
   --shadow: 4px 4px 0 #000000;
   --shadow-lg: 8px 8px 0 #000000;
-  --display: "Handjet", monospace;
-  --sans: "Handjet", monospace;
+  --display: "Press Start 2P", "Space Grotesk", monospace;
+  --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
 }
 
 * {
@@ -43,10 +43,6 @@ body {
   font-smooth: never;
   image-rendering: pixelated;
 }
-
-/* Handjet is a pixel font; keep sizes a touch larger so small text stays readable. */
-.small { font-size: 0.85rem; }
-.tiny { font-size: 0.72rem; }
 
 ::selection {
   background: var(--ink);
