@@ -10,7 +10,9 @@ A hiring app for seasonal youth work in Al Dhafra, UAE. It turns short event shi
 
 ## The demo app
 
-The demo app is at `app/` and opens with no build step. Its source is in `demo-app/`. All data is sample data kept in the browser, and there is no server.
+The demo has a Node API in `server/` and a React front end in `demo-app/`. The front end talks to the API over HTTP, so the screens can be replaced without a new back end. `app/` is the built front end for GitHub Pages; it needs the API address in the repository variable `API_BASE`. All data is sample data.
+
+Run the API with `npm start` in `server/`, then the front end with `npm run dev` in `demo-app/`.
 
 ## Team
 

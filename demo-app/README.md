@@ -1,79 +1,75 @@
-# Shawarma (Sha)
+# Shawarma front end
 
-A demo web app for seasonal youth work in Al Dhafra, UAE. It turns short event
-shifts into witness-confirmed proof of skill: speak it, a supervisor confirms it,
-an employer reads the passport.
-
-## Pages
-
-- `/` home and problem
-- `/shifts` open shifts, filters and applications
-- `/path` send a proof for a completed shift
-- `/verify` supervisor inbox to confirm or decline a skill
-- `/passport` shareable, printable passport
+The screens of the Shawarma demo. They hold no app rules: they call the API in
+`../server` and show the reply.
 
 ## Run it
 
+Start the API first, then the front end:
+
 ```bash
+# terminal 1
+cd server
+npm start
+
+# terminal 2
+cd demo-app
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://127.0.0.1:3001. The dev server sends `/api` to
+`http://127.0.0.1:8787`, where the API listens.
 
-To build:
+If the API is on another address, set `VITE_API_BASE`:
+
+```bash
+VITE_API_BASE=https://api.example.com/api npm run dev
+```
+
+To make a static build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-To test the rules, the state machine and the share link:
-
-```bash
-npm test
-```
-
-`npm test` uses the Node test runner and runs the TypeScript files directly, so
-it needs Node 22.18 or newer.
+The build calls `/api` unless you set `VITE_API_BASE`. A static host has no API,
+so the app shows the "API is not connected" screen until you set that value.
 
 ## Change the front end
 
-The app logic and the screens are separate. You can replace the screens and keep
-the logic.
+Every rule lives on the server. A new front end needs no rule of its own.
 
 | Folder | What is in it |
 | --- | --- |
-| `src/core/` | Types, sample data, date, the extraction rule, the state machine, the selectors, storage and the share link. No React, no screen code. |
-| `src/adapters/` | Browser services: speech output, and local Whisper speech-to-text. |
+| `src/api/` | The API client, the endpoint functions and the types of the JSON. This is the only link to the back end. |
 | `src/ui/` | The React screens, the routing and the layout. |
+| `src/adapters/` | Browser services: speech output, and local Whisper speech-to-text. |
 | `src/main.tsx` | The only file that mounts a front end. |
 
 To build a new front end:
 
-1. Keep `src/core`.
-2. Call `createApp()` from `src/core/app.ts`. It gives you `getState()`,
-   `subscribe(fn)`, `apply()`, `submitProof()`, `confirmProof()`,
-   `declineProof()`, `setActingSupervisor()` and `reset()`.
-3. Read the views with `src/core/selectors.ts`: the worker's confirmed skills,
-   their pending requests, the inbox of the acting supervisor, and the passport
-   number.
-4. Build the passport link with `encodeShare()`, `decodeShare()` and
-   `shareUrl()` from `src/core/share.ts`.
-5. Point `src/main.tsx` at your screens.
-6. Run `npm test` and `npm run build`.
+1. Call `GET /api/bootstrap` when the app opens. It returns the worker, the
+   shifts, the supervisors, the worker's proofs, the inbox of the acting
+   supervisor and the passport, in one reply.
+2. Call the action paths, then read `/api/bootstrap` again:
+   `POST /api/proofs`, `POST /api/proofs/:id/confirm`,
+   `POST /api/proofs/:id/decline`, `POST /api/applications`,
+   `POST /api/acting-supervisor`, `POST /api/extract`.
+3. Read `GET /api/passport`. Make a share link with `POST /api/shares`, and open
+   it with `GET /api/shares/:token`.
 
-The React front end reads the store through one hook, `src/ui/useApp.tsx`. A
-front end in another framework calls the same store methods.
+The full list of paths, bodies and replies is in `../server/README.md`. The
+React binding in this folder is `src/ui/useApp.tsx`; copy its shape for another
+framework.
 
 ## Notes
 
-- The app uses React, TypeScript and Vite. It needs no database or server.
-- All people, shifts and confirmations are sample data. Changes stay in the
-  browser's local storage. Use "Reset demo data" in the footer to start again.
+- All people, shifts and confirmations are sample data. The state is saved by
+  the server, not in the browser.
 - The voice button uses the browser's speech recognition. Type the statement if
   the browser does not support it.
 - The verify screen has a demo switch for the acting supervisor, because the app
   has no login yet.
-- "Copy link" builds a read-only passport link that carries the confirmed skills
-  in the address, so it opens on another phone with no server.
+- A shared passport link is read only. The API keeps the token.

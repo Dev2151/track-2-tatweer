@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Toast } from "./ui";
 import { useApp } from "../useApp";
 import { useLanguage } from "../language";
+import { messageOf } from "../../api/client";
 
 const links = [
   { to: "/shifts", label: "Find a shift" },
@@ -12,7 +14,9 @@ const links = [
 
 export default function Layout() {
   const location = useLocation();
-  const { inbox, reset } = useApp();
+  const { data, reset } = useApp();
+  const inbox = data.inbox;
+  const [toast, setToast] = useState("");
   const { lang, setLang } = useLanguage();
 
   useEffect(() => {
@@ -97,13 +101,16 @@ export default function Layout() {
             <h4>Demo</h4>
             <p className="muted small">
               All people, shifts and confirmations here are sample data. Your changes
-              stay in this browser.
+              are saved on the demo server.
             </p>
             <button
               className="link-button"
               onClick={() => {
                 // One click must not wipe the demo by accident.
-                if (window.confirm("Clear all demo changes and start again?")) reset();
+                if (!window.confirm("Clear all demo changes and start again?")) return;
+                void reset()
+                  .then(() => setToast("Demo data reset. The sample requests are back."))
+                  .catch((e) => setToast(messageOf(e)));
               }}
             >
               Reset demo data
@@ -115,6 +122,8 @@ export default function Layout() {
           employer trusts it.
         </div>
       </footer>
+
+      {toast && <Toast message={toast} onDone={() => setToast("")} />}
     </div>
   );
 }

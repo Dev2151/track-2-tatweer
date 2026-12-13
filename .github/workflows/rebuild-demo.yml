@@ -1,14 +1,17 @@
 name: Rebuild demo site
 
-# GitHub Pages serves app/. Keep it in step with demo-app/ so a source fix
-# reaches the live demo without a manual build. This runs on any branch, so the
-# branch under review also shows the built result. It watches demo-app/ and
-# itself only, so its own commit to app/ does not start it again.
+# The front end in demo-app/ is built into app/, which GitHub Pages serves.
+# The API lives in server/ and runs on its own host. Set the repository
+# variable API_BASE (Settings > Secrets and variables > Actions > Variables) to
+# the public API address, for example https://api.example.com/api. With no
+# value, the built site calls /api on its own address and shows the "API is not
+# connected" screen, because Pages serves files only.
 
 on:
   push:
     paths:
       - "demo-app/**"
+      - "server/**"
       - ".github/workflows/rebuild-demo.yml"
   workflow_dispatch:
 
@@ -27,16 +30,18 @@ jobs:
           cache: npm
           cache-dependency-path: demo-app/package-lock.json
 
-      - name: Install
+      - name: Test the API
+        working-directory: server
+        run: npm test
+
+      - name: Install the front end
         working-directory: demo-app
         run: npm ci
 
-      - name: Test
+      - name: Build the front end
         working-directory: demo-app
-        run: npm test
-
-      - name: Build
-        working-directory: demo-app
+        env:
+          VITE_API_BASE: ${{ vars.API_BASE }}
         run: npm run build
 
       - name: Copy the build into app/

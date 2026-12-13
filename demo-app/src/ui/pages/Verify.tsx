@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
-import { formatDate, formatLongDate } from "../../core/format";
+import { formatDate, formatLongDate } from "../format";
 import { useApp } from "../useApp";
-import type { Level } from "../../core/types";
+import { messageOf } from "../../api/client";
+import type { Level } from "../../api/types";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
 
@@ -12,25 +13,14 @@ function initialsOf(name: string) {
 }
 
 export default function Verify() {
-  const {
-    state,
-    inbox,
-    confirmProof,
-    declineProof,
-    shifts,
-    supervisors,
-    actingSupervisor,
-    setActingSupervisor,
-  } = useApp();
+  const { data, confirmProof, declineProof, setActingSupervisor } = useApp();
+  const { inbox, shifts, supervisors, actingSupervisor, history, counts } = data;
   // The demo has no login. This switch shows what one named supervisor sees.
   const me = supervisors.find((s) => s.name === actingSupervisor) ?? supervisors[0];
   const [toast, setToast] = useState("");
   const [openId, setOpenId] = useState<string | null>(inbox[0]?.id ?? null);
   const [levels, setLevels] = useState<Record<string, Level>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
-
-  const confirmed = state.proofs.filter((p) => p.status === "confirmed");
-  const declined = state.proofs.filter((p) => p.status === "declined");
 
   return (
     <div className="page container">
@@ -51,7 +41,11 @@ export default function Verify() {
             <select
               id="acting-supervisor"
               value={me.name}
-              onChange={(e) => setActingSupervisor(e.target.value)}
+              onChange={(e) => {
+                void setActingSupervisor(e.target.value).catch((err) =>
+                  setToast(messageOf(err)),
+                );
+              }}
             >
               {supervisors.map((s) => (
                 <option key={s.name} value={s.name}>
@@ -72,7 +66,7 @@ export default function Verify() {
           <small>waiting for you</small>
         </div>
         <div>
-          <span className="mono">{confirmed.length}</span>
+          <span className="mono">{counts.confirmed}</span>
           <small>confirmed</small>
         </div>
         <div>
@@ -80,7 +74,7 @@ export default function Verify() {
           <small>target response</small>
         </div>
         <div>
-          <span className="mono">{declined.length}</span>
+          <span className="mono">{counts.declined}</span>
           <small>declined</small>
         </div>
       </div>
@@ -182,9 +176,12 @@ export default function Verify() {
                       onClick={() => {
                         // The name of the person who clicks is saved, not the
                         // name on the shift.
-                        confirmProof(p.id, level, notes[p.id], me);
-                        setOpenId(null);
-                        setToast(`Confirmed ${p.skill} for ${p.workerName}.`);
+                        void confirmProof(p.id, me.name, level, notes[p.id])
+                          .then(() => {
+                            setOpenId(null);
+                            setToast(`Confirmed ${p.skill} for ${p.workerName}.`);
+                          })
+                          .catch((err) => setToast(messageOf(err)));
                       }}
                     >
                       Confirm skill
@@ -192,9 +189,12 @@ export default function Verify() {
                     <button
                       className="btn btn-ghost"
                       onClick={() => {
-                        declineProof(p.id);
-                        setOpenId(null);
-                        setToast(`Declined ${p.skill}. The worker can send it again.`);
+                        void declineProof(p.id)
+                          .then(() => {
+                            setOpenId(null);
+                            setToast(`Declined ${p.skill}. The worker can send it again.`);
+                          })
+                          .catch((err) => setToast(messageOf(err)));
                       }}
                     >
                       Decline
@@ -212,8 +212,8 @@ export default function Verify() {
 
       <h2 className="sub-title">Recently confirmed</h2>
       <div className="history-list">
-        {confirmed.length === 0 && <p className="muted small">No confirmations yet.</p>}
-        {confirmed.map((p) => (
+        {history.length === 0 && <p className="muted small">No confirmations yet.</p>}
+        {history.map((p) => (
           <div className="history-row" key={p.id}>
             <div>
               <strong>
