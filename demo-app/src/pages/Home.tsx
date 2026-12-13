@@ -12,7 +12,11 @@ const marqueeItems = [
 ];
 
 export default function Home() {
-  const { verified, shifts, pending } = useStore();
+  const { verified, shifts, state } = useStore();
+  // Requests here are the signed-in worker's own, not every worker in the demo.
+  const myPending = state.proofs.filter(
+    (p) => p.status === "pending" && p.workerName === state.worker.name,
+  );
 
   return (
     <>
@@ -93,7 +97,7 @@ export default function Home() {
             </div>
             <div>
               <span>Waiting</span>
-              <b>{pending.length} proof requests</b>
+              <b>{myPending.length} proof requests</b>
             </div>
           </div>
         </div>
@@ -294,7 +298,7 @@ export default function Home() {
               <span>Skills on your passport</span>
             </div>
             <div>
-              <b>{pending.length}</b>
+              <b>{myPending.length}</b>
               <span>Requests with a supervisor</span>
             </div>
           </div>
