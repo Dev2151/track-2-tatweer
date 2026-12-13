@@ -76,7 +76,7 @@ Assumptions:
 | December | Language switch, voice to JSON, read aloud | `ed47ba1` |
 | December | Local Whisper speech-to-text option | `6bd8518` |
 | December | Whisper progress bar and browser-API fallback | `238c259` |
-| December | Extraction tests, Verify inbox link fix | this PR |
+| December | Extraction tests, bug fixes, rebuild workflow | this PR |
 
 The live demo is `https://dev2151.github.io/track-2-tatweer/`.
 
@@ -114,3 +114,5 @@ npm test
 ```
 
 Then copy `demo-app/dist` to `app/`. GitHub Pages serves the repo root, so `app/` is the live demo.
+
+The `Rebuild demo site` workflow does that copy for you after a change to `demo-app/`: it installs, runs the tests, builds and commits `app/`.
