@@ -1,0 +1,143 @@
+diff --git a/demo-app/src/pages/Passport.tsx b/demo-app/src/pages/Passport.tsx
+index c8966bb..bc86eba 100644
+--- a/demo-app/src/pages/Passport.tsx
++++ b/demo-app/src/pages/Passport.tsx
+@@ -11,6 +11,10 @@ export default function Passport() {
+   const myPending = state.proofs.filter(
+     (p) => p.status === "pending" && p.workerName === state.worker.name,
+   );
++  // The disputed count must match this worker's declined proofs, not a fixed 0.
++  const myDeclined = state.proofs.filter(
++    (p) => p.status === "declined" && p.workerName === state.worker.name,
++  );
+ 
+   function readAloud() {
+     const lines = [
+@@ -99,7 +103,7 @@ export default function Passport() {
+               <small>awaiting witness</small>
+             </div>
+             <div>
+-              <strong>0</strong>
++              <strong>{myDeclined.length}</strong>
+               <small>disputed</small>
+             </div>
+           </div>
+diff --git a/demo-app/src/pages/Path.tsx b/demo-app/src/pages/Path.tsx
+index 239d083..8450733 100644
+--- a/demo-app/src/pages/Path.tsx
++++ b/demo-app/src/pages/Path.tsx
+@@ -23,6 +23,13 @@ export default function Path() {
+   const [skill, setSkill] = useState(shift?.skills[0] ?? "");
+   const [level, setLevel] = useState<Level>("Worked alone");
+   const [statement, setStatement] = useState("");
++  // Keep the latest text in a ref too, so the speech callback reads it
++  // without writing state from inside a state updater.
++  const statementRef = useRef("");
++  function setText(value: string) {
++    statementRef.current = value;
++    setStatement(value);
++  }
+   const [listening, setListening] = useState(false);
+   const [error, setError] = useState("");
+   const [toast, setToast] = useState("");
+@@ -73,6 +80,11 @@ export default function Path() {
+     }
+     if (listening) {
+       recRef.current?.stop();
++      recRef.current = null;
++      // Stop any local recorder too, so the microphone always closes.
++      if (mediaRef.current && mediaRef.current.state !== "inactive") {
++        mediaRef.current.stop();
++      }
+       setListening(false);
+       return;
+     }
+@@ -85,20 +97,18 @@ export default function Path() {
+       for (let i = e.resultIndex; i < e.results.length; i += 1) {
+         text += e.results[i][0].transcript;
+       }
+-      setStatement((prev) => `${prev} ${text.trim()}`.trim());
++      setText(`${statementRef.current} ${text.trim()}`.trim());
+     };
+     rec.onend = () => {
+       setListening(false);
+       // Turn the spoken text into a structured draft (skill, level).
+-      setStatement((prev) => {
+-        // Silence must not overwrite the level the worker picked.
+-        if (!prev.trim()) return prev;
+-        const draft = extractProof(prev, shift);
+-        setExtracted(draft);
+-        if (draft.skill) setSkill(draft.skill);
+-        setLevel(draft.level);
+-        return prev;
+-      });
++      // Silence must not overwrite the level the worker picked.
++      const prev = statementRef.current;
++      if (!prev.trim()) return;
++      const draft = extractProof(prev, shift);
++      setExtracted(draft);
++      if (draft.skill) setSkill(draft.skill);
++      setLevel(draft.level);
+     };
+     rec.onerror = () => {
+       setListening(false);
+@@ -113,6 +123,9 @@ export default function Path() {
+   function toggleLocalRecording() {
+     if (listening) {
+       mediaRef.current?.stop();
++      // Close the browser speech recorder as well, if it is the active one.
++      recRef.current?.stop();
++      recRef.current = null;
+       setListening(false);
+       return;
+     }
+@@ -172,7 +185,7 @@ export default function Path() {
+               setError("No speech was found. Try again or type your statement.");
+               return;
+             }
+-            setStatement((prev) => `${prev} ${text}`.trim());
++            setText(`${statementRef.current} ${text}`.trim());
+             const draft = extractProof(text, shift);
+             setExtracted(draft);
+             if (draft.skill) setSkill(draft.skill);
+@@ -202,7 +215,7 @@ export default function Path() {
+       return;
+     }
+     submitProof({ shiftId, skill, statement: statement.trim(), level });
+-    setStatement("");
++    setText("");
+     setExtracted(null);
+     setError("");
+     setToast("Proof sent to the supervisor. You can follow it below.");
+@@ -289,7 +302,7 @@ export default function Path() {
+               <textarea
+                 rows={5}
+                 value={statement}
+-                onChange={(e) => setStatement(e.target.value)}
++                onChange={(e) => setText(e.target.value)}
+                 placeholder="One task and one moment you handled. For example: I set up twelve tables before gates opened. When the shade cloth tore, I found tape and fixed it before the first family arrived."
+               />
+               <div className="field-foot">
+@@ -298,6 +311,9 @@ export default function Path() {
+                   <input
+                     type="checkbox"
+                     checked={useLocal}
++                    // A mode switch in the middle of a recording would leave
++                    // the other recorder running with the microphone open.
++                    disabled={listening || whisperStatus !== ""}
+                     onChange={(e) => setUseLocal(e.target.checked)}
+                   />
+                   Use local model
+diff --git a/demo-app/src/store.tsx b/demo-app/src/store.tsx
+index c8b2e15..835e453 100644
+--- a/demo-app/src/store.tsx
++++ b/demo-app/src/store.tsx
+@@ -19,6 +19,8 @@ function load(): State {
+       const parsed = JSON.parse(raw) as State;
+       if (
+         parsed.worker &&
++        typeof parsed.worker.name === "string" &&
++        parsed.worker.name.trim() !== "" &&
+         Array.isArray(parsed.applications) &&
+         Array.isArray(parsed.proofs)
+       ) {
