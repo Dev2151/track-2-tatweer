@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
-import { formatDate } from "../../core/format";
+import { formatDate } from "../format";
 import { useApp } from "../useApp";
-import type { Level } from "../../core/types";
+import type { ExtractedProof, Level } from "../../api/types";
+import { messageOf } from "../../api/client";
 import { useLanguage } from "../language";
-import { extractProof } from "../../core/extract";
 import { Whisper, transcribeBlob, type WhisperProgress } from "../../adapters/whisper";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
-// The statement must carry enough detail. About 20 words is the target.
-const MIN_WORDS = 10;
 
 export default function Path() {
-  const { state, shifts, submitProof, verified, completedShifts } = useApp();
+  const { data, extract, submitProof } = useApp();
+  const { shifts, verified, completedShifts } = data;
   const { lang, speechLang } = useLanguage();
-  const [extracted, setExtracted] = useState<ReturnType<typeof extractProof> | null>(null);
+  const [extracted, setExtracted] = useState<ExtractedProof | null>(null);
 
   const [shiftId, setShiftId] = useState(completedShifts[0]?.id ?? "");
   const shift = shifts.find((s) => s.id === shiftId);
@@ -35,7 +34,20 @@ export default function Path() {
   const chunksRef = useRef<Blob[]>([]);
   const whisperRef = useRef<Whisper | null>(null);
 
-  const myProofs = state.proofs.filter((p) => p.workerName === state.worker.name);
+  const myProofs = data.myProofs;
+
+  // The API reads the spoken text and picks the skill and the level.
+  async function runExtract(text: string) {
+    if (!shift) return;
+    try {
+      const draft = await extract(shift.id, text);
+      setExtracted(draft);
+      if (draft.skillMatched) setSkill(draft.skill);
+      if (draft.levelMatched) setLevel(draft.level);
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  }
 
   useEffect(() => {
     statementRef.current = statement;
@@ -105,10 +117,7 @@ export default function Path() {
       // a second run must not add another draft.
       const spoken = statementRef.current;
       if (!spoken.trim()) return;
-      const draft = extractProof(spoken, shift);
-      setExtracted(draft);
-      if (draft.skillMatched) setSkill(draft.skill);
-      if (draft.levelMatched) setLevel(draft.level);
+      void runExtract(spoken);
     };
     rec.onerror = () => {
       setListening(false);
@@ -189,10 +198,7 @@ export default function Path() {
               return;
             }
             setStatement((prev) => `${prev} ${text}`.trim());
-            const draft = extractProof(text, shift);
-            setExtracted(draft);
-            if (draft.skillMatched) setSkill(draft.skill);
-            if (draft.levelMatched) setLevel(draft.level);
+            await runExtract(text);
           } catch (e: any) {
             setError(e?.message || "Local model failed. Type your statement instead.");
           } finally {
@@ -210,20 +216,19 @@ export default function Path() {
       });
   }
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!shift || !skill) return;
-    if (wordCount < MIN_WORDS) {
-      setError(
-        `Add one more detail. About 20 words works best (${MIN_WORDS} at least).`,
-      );
-      return;
+    try {
+      // The API checks the word count, the skill and the level.
+      await submitProof({ shiftId, skill, statement: statement.trim(), level });
+      setStatement("");
+      setExtracted(null);
+      setError("");
+      setToast("Proof sent to the supervisor. You can follow it below.");
+    } catch (err) {
+      setError(messageOf(err));
     }
-    submitProof({ shiftId, skill, statement: statement.trim(), level });
-    setStatement("");
-    setExtracted(null);
-    setError("");
-    setToast("Proof sent to the supervisor. You can follow it below.");
   }
 
   // Dev-only hook for testing Whisper with real audio files.

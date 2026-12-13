@@ -1,0 +1,15 @@
+{
+  "name": "shawarma-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The Shawarma API. No dependencies: Node runs the TypeScript files directly.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "test": "node --test tests/domain.test.ts tests/api.test.ts"
+  }
+}

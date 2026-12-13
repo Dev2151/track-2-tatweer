@@ -8,11 +8,12 @@ import Passport from "./pages/Passport";
 import { AppProvider } from "./useApp";
 import { LanguageProvider } from "./language";
 
-// The React front end. To use another front end, keep `src/core` and replace
-// this folder with the new screens and a new entry file.
+// The React front end. It talks to the API in `src/api` and knows nothing else
+// about the back end. Replace this folder and `src/main.tsx` to use another
+// front end; the API stays the same.
 //
-// The app is static and GitHub Pages has no server to rewrite paths, so the
-// routes live after the hash. A shared or reloaded link always opens.
+// The routes live after the hash, so a static host needs no path rewrite and a
+// shared or reloaded link always opens.
 export default function App() {
   return (
     <AppProvider>

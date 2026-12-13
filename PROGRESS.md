@@ -14,7 +14,7 @@ The app does not rate the worker. A named witness does.
 
 ## 2. What works now
 
-The demo runs as a static site with no server. All data is sample data in the browser.
+The demo has two parts: a Node API in `server/` and a React front end in `demo-app/`. The front end calls the API over HTTP. All data is sample data, and the server saves it.
 
 | Screen | What works now |
 | --- | --- |
@@ -22,7 +22,7 @@ The demo runs as a static site with no server. All data is sample data in the br
 | Shifts | Six sample shifts. Search by role, event, skill or supervisor. Filter by area and type. Apply to a shift. |
 | Path | Pick a completed shift, speak the proof, or type it. A rule fills the skill and the level from the words. The extracted result is shown before the worker sends it. The screen says when the rule found no skill word. |
 | Verify | Supervisor view. A request shows the statement, the shift and the skill. The supervisor sets the level, adds a note, then confirms or declines. A demo switch picks which named supervisor is signed in. |
-| Passport | The confirmed skills only. Copy link, read aloud, save as PDF. The link holds the confirmed skills, so it opens read-only on another phone. |
+| Passport | The confirmed skills only. Copy link, read aloud, save as PDF. Copy link asks the API for a token, so the link opens read-only on another phone. |
 
 Other parts that work:
 
@@ -30,8 +30,8 @@ Other parts that work:
 - Voice input with the browser speech API. Arabic uses `ar-SA`, English uses `en-US`.
 - Local speech-to-text with Whisper-tiny in the browser. It downloads once, shows a progress bar, and falls back to the browser API when it fails.
 - The rule reads Arabic words as well as English words for the sample skills.
-- The state is saved in the browser under the key `shawarma.state.v1`.
-- The app logic and the React screens are separate folders, so the screens can be replaced. See section 9.
+- The server saves the state in `server/data/state.json`.
+- The back end and the front end are separate projects, so the screens can be replaced without a new back end. See section 10.
 
 ## 3. What is sample data, and what is assumed
 
@@ -53,7 +53,9 @@ Assumptions:
 | Test | Result | Who ran it |
 | --- | --- | --- |
 | Build | `tsc -b && vite build` passes, no error | machine |
-| Rules and state | `npm test` passes, 22 tests: the extraction rule, the local date, the share link, the selectors and the state machine | machine |
+| Rules, state and API | `npm test` in `server/` passes, 30 tests: the extraction rule, the local date, the selectors, the state machine, the passport and every API path | machine (Buffy) |
+| The API alone | `curl` on `/api/health`, `/api/bootstrap` and `/api/shares/:token` gives the expected JSON | machine (Buffy) |
+| The screens with the API | Switched the acting supervisor, confirmed a request, sent a proof, made a share link and opened it read-only. No console error. | machine (Buffy) |
 | Whisper in the browser | The model loads, audio is decoded and transcribed, no console error | ehenyi-cpu |
 | Real English speech | Whisper-tiny transcribed "How old is the Brooklyn Bridge?" exactly | ehenyi-cpu |
 | Real Arabic speech, Jordanian dialect | Whisper-tiny and Whisper-base both give a weak result. The browser API stays the default for Arabic. | ehenyi-cpu |
@@ -127,49 +129,75 @@ Found by reading the source and by running the build and the tests. No worker an
 | 20 | You cannot mark an applied shift as worked. "Apply" only makes it "applied", so a new proof is possible only for the two shifts in the sample data. | `core/reducer.ts` |
 | 21 | There is no service worker, so the app does not open offline, although the proposal says offline first. | build |
 | 22 | The language switch changes the direction only. The labels stay in English. | `ui/` |
-| 23 | The level guess uses keyword lists. Unusual wording gives no level, and the screen then keeps the level the worker picked. | `core/extract.ts` |
-| 24 | The passport link is a snapshot and can get long. A big passport may hit the address limit of old browsers. | `core/share.ts` |
-| 25 | Whisper-tiny is weak on Arabic speech. The browser API stays the default for Arabic. | `adapters/whisper.ts` |
+| 23 | The level guess uses keyword lists. Unusual wording gives no level, and the screen then keeps the level the worker picked. | `server/src/domain/extract.ts` |
+| 24 | An old passport link (`#/passport?d=...`) no longer opens. A link must be made again from the passport screen. | `demo-app/src/ui/pages/Passport.tsx` |
+| 25 | Whisper-tiny is weak on Arabic speech. The browser API stays the default for Arabic. | `demo-app/src/adapters/whisper.ts` |
 
 ## 9. How to run it
 
-The demo opens from `app/` with no build step.
+The demo has two processes. Start the API first, because the front end reads from it.
 
-To change the source:
+**1. The API**
+
+```
+cd server
+npm start        # http://127.0.0.1:8787/api
+```
+
+The server needs Node 22.18 or newer. It has no dependencies, so there is no install step.
+
+**2. The front end**
 
 ```
 cd demo-app
 npm install
-npm run dev
+npm run dev      # http://127.0.0.1:3001
 ```
 
-To rebuild the demo:
+The dev server sends `/api` to port 8787. Set `VITE_API_BASE` to use another address.
+
+**Tests**
 
 ```
-cd demo-app
-npm run build
+cd server
+npm test         # 30 tests: the rules, the state, the passport and the API
 ```
 
-To run the tests:
+**The live demo**
 
-```
-cd demo-app
-npm test
-```
+`app/` is the built front end for GitHub Pages. Pages serves files only, so the
+site needs the API on a public address. Set the repository variable `API_BASE` to
+that address, for example `https://api.example.com/api`, before the rebuild
+workflow runs. With no value, the site shows the "API is not connected" screen.
 
-Then copy `demo-app/dist` to `app/`. GitHub Pages serves the repo root, so `app/` is the live demo.
-
-The `Rebuild demo site` workflow does that copy for you after a change to `demo-app/`: it installs, runs the tests, builds and commits `app/`.
+The `Rebuild demo site` workflow runs the API tests, builds the front end and
+commits `app/` after a change to `demo-app/` or `server/`.
 
 ## 10. How to change the front end
 
-The app logic is separate from the screens:
+The back end and the front end are separate projects. They talk over HTTP only.
 
 | Folder | What is in it |
 | --- | --- |
-| `demo-app/src/core/` | Types, sample data, date, the extraction rule, the state machine, the selectors, storage and the share link. No React. |
-| `demo-app/src/adapters/` | Browser services: speech output and local Whisper speech-to-text. |
+| `server/src/` | The API: the types, the sample data, the date, the extraction rule, the state machine, the selectors, the passport, the store and the HTTP paths. No React and no browser code. |
+| `server/tests/` | The tests of the rules and of the API. |
+| `demo-app/src/api/` | The only link to the back end: the client, one function for each path, and the types of the JSON. |
 | `demo-app/src/ui/` | The React screens, the routing and the layout. |
+| `demo-app/src/adapters/` | Browser services: speech output and local Whisper speech-to-text. |
 | `demo-app/src/main.tsx` | The only file that mounts a front end. |
 
-To use another front end, keep `src/core` and replace `src/ui` and `src/main.tsx`. The new screens call `createApp()` in `core/app.ts` for the state and actions, and the functions in `core/selectors.ts` for the views. The passport link comes from `core/share.ts`. `demo-app/README.md` lists the calls.
+To use another front end, keep `server/` and replace `demo-app/`. The new front
+end needs no app rule of its own:
+
+1. Call `GET /api/bootstrap` when the app opens. One reply has the worker, the
+   shifts, the supervisors, the worker's proofs, the inbox of the acting
+   supervisor and the passport.
+2. Call `POST /api/proofs`, `POST /api/proofs/:id/confirm`,
+   `POST /api/proofs/:id/decline`, `POST /api/applications`,
+   `POST /api/acting-supervisor` and `POST /api/extract`, then read the state
+   again.
+3. Use `GET /api/passport`, `POST /api/shares` and `GET /api/shares/:token` for
+   the passport and the shared link.
+
+`server/README.md` lists every path, body and reply. A web page, a phone app or
+another framework can all use the same API.

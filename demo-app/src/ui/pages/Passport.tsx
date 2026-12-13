@@ -1,72 +1,52 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { useApp } from "../useApp";
-import { encodeShare, decodeShare, shareUrl } from "../../core/share";
+import { messageOf } from "../../api/client";
 import { speak } from "../../adapters/speech";
-import type { Level, Supervisor } from "../../core/types";
-
-interface PassportItem {
-  id: string;
-  skill: string;
-  level: Level;
-  statement: string;
-  event: string;
-  date: string;
-  supervisor: Supervisor;
-  witnessNote?: string;
-}
+import { formatLongDate } from "../format";
+import { shareLink } from "../shareLink";
+import type { Passport as PassportData, PassportSkill } from "../../api/types";
 
 export default function Passport() {
-  const { state, verified, pending, shiftById, passportNumber, formatLongDate } = useApp();
+  const { data, share: makeShare, sharedPassport } = useApp();
   const [params] = useSearchParams();
-  // A link from another phone carries its own confirmed skills.
-  const shared = useMemo(() => decodeShare(params.get("d")), [params]);
+  const token = params.get("d");
+  const isShared = Boolean(token);
+  // A link from another phone opens a read-only copy from the API.
+  const [shared, setShared] = useState<PassportData | null>(null);
+  const [sharedFailed, setSharedFailed] = useState(false);
   const [toast, setToast] = useState("");
 
-  const person = shared
-    ? {
-        name: shared.name,
-        age: shared.age,
-        area: shared.area,
-        school: shared.school,
-        tagline: shared.tagline,
-      }
-    : state.worker;
-  const number = shared ? shared.number : passportNumber;
+  useEffect(() => {
+    setShared(null);
+    setSharedFailed(false);
+    if (!token) return;
+    let live = true;
+    sharedPassport(token)
+      .then((passport) => {
+        if (live) setShared(passport);
+      })
+      .catch((e) => {
+        if (!live) return;
+        setSharedFailed(true);
+        setToast(messageOf(e));
+      });
+    return () => {
+      live = false;
+    };
+  }, [token, sharedPassport]);
 
-  const items: PassportItem[] = shared
-    ? shared.skills.map((s, i) => ({
-        id: `shared-${i}`,
-        skill: s.skill,
-        level: s.level,
-        statement: s.statement,
-        event: s.event,
-        date: s.date,
-        supervisor: {
-          name: s.supervisorName,
-          role: s.supervisorRole,
-          org: s.supervisorOrg,
-        },
-        witnessNote: s.witnessNote,
-      }))
-    : verified.map((p) => ({
-        id: p.id,
-        skill: p.skill,
-        level: p.level,
-        statement: p.statement,
-        event: shiftById(p.shiftId)?.event ?? "",
-        date: p.confirmedAt || p.createdAt,
-        // The person who confirmed it, not the name on the shift.
-        supervisor: p.confirmedBy ?? p.supervisor,
-        witnessNote: p.witnessNote,
-      }));
-
-  const disputed = shared
-    ? 0
-    : state.proofs.filter(
-        (p) => p.status === "declined" && p.workerName === state.worker.name,
-      ).length;
+  const view = shared ?? data.passport;
+  const person = {
+    name: view.name,
+    age: view.age,
+    area: view.area,
+    school: view.school,
+    tagline: view.tagline,
+  };
+  const number = view.number;
+  const items: PassportSkill[] = view.skills;
 
   function readAloud() {
     const lines = [
@@ -80,15 +60,37 @@ export default function Passport() {
   }
 
   async function share() {
-    // The link holds the confirmed skills, so it opens on another phone with no
-    // server. The other person only reads it.
-    const link = shareUrl(window.location.href, encodeShare(state));
+    // The API makes a token. The link shows the confirmed skills only, and the
+    // other person can only read it.
+    let nextToken: string;
+    try {
+      nextToken = await makeShare();
+    } catch (e) {
+      setToast(messageOf(e));
+      return;
+    }
+    const link = shareLink(window.location.href, nextToken);
     try {
       await navigator.clipboard.writeText(link);
       setToast("Read-only link copied. Open it on another phone.");
     } catch {
       setToast("Copy the address from the browser bar to share.");
     }
+  }
+
+  if (isShared && !shared) {
+    return (
+      <div className="page container">
+        <div className="card empty-state">
+          <h3>{sharedFailed ? "This link is not valid" : "Opening the shared passport"}</h3>
+          <p className="muted">
+            {sharedFailed
+              ? "Ask for a new link from the worker's passport."
+              : "Reading it from the API…"}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   const initials = person.name
@@ -102,10 +104,10 @@ export default function Passport() {
       <div className="page-head passport-head">
         <div>
           <p className="eyebrow">
-            {shared ? "Shared passport · read only" : "Shareable passport"}
+            {isShared ? "Shared passport · read only" : "Shareable passport"}
           </p>
           <h1 className="display page-title">Witnessed, not self-rated.</h1>
-          {shared && (
+          {isShared && (
             <p className="lede">
               You opened a shared link. It shows the confirmed skills only, and you
               cannot change it.
@@ -113,7 +115,7 @@ export default function Passport() {
           )}
         </div>
         <div className="head-actions">
-          {!shared && (
+          {!isShared && (
             <button className="btn btn-ghost" onClick={share}>
               Copy link
             </button>
@@ -163,11 +165,11 @@ export default function Passport() {
               <small>confirmed skills</small>
             </div>
             <div>
-              <strong>{shared ? 0 : pending.length}</strong>
+              <strong>{view.counts.pending}</strong>
               <small>awaiting witness</small>
             </div>
             <div>
-              <strong>{disputed}</strong>
+              <strong>{view.counts.disputed}</strong>
               <small>disputed</small>
             </div>
           </div>
@@ -198,8 +200,8 @@ export default function Passport() {
             </div>
           ) : (
             <div className="confirmed-list">
-              {items.map((p) => (
-                <article className="confirmed-card" key={p.id}>
+              {items.map((p, i) => (
+                <article className="confirmed-card" key={`${p.skill}-${i}`}>
                   <div className="confirmed-top">
                     <div>
                       <h3>{p.skill}</h3>

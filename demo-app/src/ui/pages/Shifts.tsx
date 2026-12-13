@@ -1,11 +1,15 @@
 import { useMemo, useState } from "react";
 import { Toast } from "../components/ui";
-import { AREAS, CATEGORIES } from "../../core/data";
-import { formatDate } from "../../core/format";
+import { formatDate } from "../format";
 import { useApp } from "../useApp";
+import { messageOf } from "../../api/client";
 
 export default function Shifts() {
-  const { shifts, appliedIds, apply, state } = useApp();
+  const { data, apply } = useApp();
+  const { shifts, appliedIds, applications } = data;
+  // The API is the source of the list, so read the filter choices from it.
+  const areas = useMemo(() => [...new Set(shifts.map((s) => s.area))], [shifts]);
+  const categories = useMemo(() => [...new Set(shifts.map((s) => s.category))], [shifts]);
   const [area, setArea] = useState<string>("All areas");
   const [category, setCategory] = useState<string>("All types");
   const [query, setQuery] = useState("");
@@ -23,7 +27,7 @@ export default function Shifts() {
     });
   }, [shifts, area, category, query]);
 
-  const myCount = state.applications.length;
+  const myCount = applications.length;
 
   return (
     <div className="page container">
@@ -55,7 +59,7 @@ export default function Shifts() {
           <span>Area</span>
           <select value={area} onChange={(e) => setArea(e.target.value)}>
             <option>All areas</option>
-            {AREAS.map((a) => (
+            {areas.map((a) => (
               <option key={a}>{a}</option>
             ))}
           </select>
@@ -64,7 +68,7 @@ export default function Shifts() {
           <span>Type</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
             <option>All types</option>
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
@@ -129,7 +133,7 @@ export default function Shifts() {
                 <span className="tiny muted">{s.area}</span>
                 {done ? (
                   <div className="applied-mark">
-                    {state.applications.find((a) => a.shiftId === s.id)?.status ===
+                    {applications.find((a) => a.shiftId === s.id)?.status ===
                     "completed" ? (
                       <span className="status-chip done">Worked</span>
                     ) : (
@@ -140,8 +144,9 @@ export default function Shifts() {
                   <button
                     className="btn btn-primary btn-sm"
                     onClick={() => {
-                      apply(s.id);
-                      setToast(`Applied to ${s.role}. Check My path.`);
+                      void apply(s.id)
+                        .then(() => setToast(`Applied to ${s.role}. Check My path.`))
+                        .catch((e) => setToast(messageOf(e)));
                     }}
                   >
                     Apply

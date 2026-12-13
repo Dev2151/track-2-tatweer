@@ -12,7 +12,8 @@ const marqueeItems = [
 ];
 
 export default function Home() {
-  const { verified, shifts, pending: myPending, passportNumber } = useApp();
+  const { data } = useApp();
+  const { verified, shifts, pending: myPending, passportNumber } = data;
 
   return (
     <>
