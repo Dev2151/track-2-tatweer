@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+<rect width="100%" height="100%" fill="#f7f3ea"/>
+<rect x="20" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="80.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">1. Worker speaks</text>
+<text x="80.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">Short voice note after shift</text>
+<line x1="140" y1="145.0" x2="170" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="170" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="230.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">2. On-device AI</text>
+<text x="230.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">Draft + skill tags, offline</text>
+<line x1="290" y1="145.0" x2="320" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="320" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="380.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">3. Local store</text>
+<text x="380.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">Encrypted, queued</text>
+<line x1="440" y1="145.0" x2="470" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="470" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="530.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">4. Sync</text>
+<text x="530.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">When online</text>
+<line x1="590" y1="145.0" x2="620" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="620" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="680.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">5. Server record</text>
+<text x="680.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">One-time QR token</text>
+<line x1="740" y1="145.0" x2="770" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="770" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="830.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">6. Witness confirms</text>
+<text x="830.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">Supervisor scans QR</text>
+<line x1="890" y1="145.0" x2="920" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="920" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="980.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">7. Passport</text>
+<text x="980.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">Worker-controlled profile</text>
+<line x1="1040" y1="145.0" x2="1070" y2="145.0" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1070" y="110" width="120" height="70" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<text x="1130.0" y="136" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif">8. Employer views</text>
+<text x="1130.0" y="156" text-anchor="middle" fill="#d1d5db" font-size="9" font-family="sans-serif">Evidence, not a guarantee</text>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#111"/></marker></defs>
+<text x="600.0" y="40" text-anchor="middle" font-size="16" font-family="sans-serif" font-weight="bold">Shawarma data flow: Speak - Verify - Share</text>
+<text x="600.0" y="260" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#555">Model diagram. Not a measurement.</text>
+</svg>
