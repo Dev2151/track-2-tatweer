@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast } from "../components/ui";
 import { formatDate } from "../format";
 import { useApp } from "../useApp";
 import { messageOf } from "../../api/client";
+import { readSaved, saveText } from "../browserSave";
 
 export default function Shifts() {
   const { data, apply } = useApp();
@@ -11,9 +12,16 @@ export default function Shifts() {
   // The API is the source of the list, so read the filter choices from it.
   const areas = useMemo(() => [...new Set(shifts.map((s) => s.area))], [shifts]);
   const categories = useMemo(() => [...new Set(shifts.map((s) => s.category))], [shifts]);
-  const [area, setArea] = useState<string>("All areas");
-  const [category, setCategory] = useState<string>("All types");
-  const [query, setQuery] = useState("");
+  // This browser remembers the search, so it is still there next time.
+  const [area, setArea] = useState<string>(() => readSaved("shawarma.shifts-area.v1") || "All areas");
+  const [category, setCategory] = useState<string>(
+    () => readSaved("shawarma.shifts-type.v1") || "All types",
+  );
+  const [query, setQuery] = useState(() => readSaved("shawarma.shifts-search.v1"));
+
+  useEffect(() => saveText("shawarma.shifts-area.v1", area), [area]);
+  useEffect(() => saveText("shawarma.shifts-type.v1", category), [category]);
+  useEffect(() => saveText("shawarma.shifts-search.v1", query), [query]);
   const [toast, setToast] = useState("");
 
   const filtered = useMemo(() => {

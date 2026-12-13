@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { formatDate, formatLongDate } from "../format";
 import { useApp } from "../useApp";
 import { messageOf } from "../../api/client";
 import type { Level } from "../../api/types";
+import { readSaved, saveText } from "../browserSave";
+
+const NOTES_KEY = "shawarma.witness-notes.v1";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
 
@@ -20,7 +23,21 @@ export default function Verify() {
   const [toast, setToast] = useState("");
   const [openId, setOpenId] = useState<string | null>(inbox[0]?.id ?? null);
   const [levels, setLevels] = useState<Record<string, Level>>({});
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>(() => {
+    try {
+      const raw = readSaved(NOTES_KEY);
+      const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed)) if (typeof v === "string") out[k] = v;
+      return out;
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    saveText(NOTES_KEY, JSON.stringify(notes));
+  }, [notes]);
 
   return (
     <div className="page container">
@@ -190,6 +207,11 @@ export default function Verify() {
                         void confirmProof(p.id, me.name, level, notes[p.id])
                           .then(() => {
                             setOpenId(null);
+                            setNotes((prev) => {
+                              const next = { ...prev };
+                              delete next[p.id];
+                              return next;
+                            });
                             setToast(`Confirmed ${p.skill} for ${p.workerName}.`);
                           })
                           .catch((err) => setToast(messageOf(err)));

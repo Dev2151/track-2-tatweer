@@ -6,9 +6,35 @@ import { useApp } from "../useApp";
 import type { ExtractReply, Level } from "../../api/types";
 import { messageOf } from "../../api/client";
 import { useLanguage } from "../language";
+import { readSaved, saveText } from "../browserSave";
 import { Whisper, transcribeBlob, type WhisperProgress } from "../../adapters/whisper";
 
 const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
+const DRAFT_KEY = "shawarma.proof-draft.v1";
+
+interface ProofDraft {
+  shiftId: string;
+  skill: string;
+  level: Level;
+  statement: string;
+}
+
+function readDraft(): ProofDraft | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<ProofDraft>;
+    if (typeof d.statement !== "string") return null;
+    return {
+      shiftId: typeof d.shiftId === "string" ? d.shiftId : "",
+      skill: typeof d.skill === "string" ? d.skill : "",
+      level: LEVELS.includes(d.level as Level) ? (d.level as Level) : "Worked alone",
+      statement: d.statement,
+    };
+  } catch {
+    return null;
+  }
+}
 
 export default function Path() {
   const { data, extract, submitProof } = useApp();
@@ -16,11 +42,17 @@ export default function Path() {
   const { lang, speechLang } = useLanguage();
   const [extracted, setExtracted] = useState<ExtractReply | null>(null);
 
-  const [shiftId, setShiftId] = useState(completedShifts[0]?.id ?? "");
+  // This browser remembers the draft, so a closed tab does not lose typing.
+  const [draft] = useState<ProofDraft | null>(readDraft);
+  const draftShift =
+    draft?.shiftId && completedShifts.some((s) => s.id === draft.shiftId)
+      ? draft.shiftId
+      : "";
+  const [shiftId, setShiftId] = useState(draftShift || completedShifts[0]?.id || "");
   const shift = shifts.find((s) => s.id === shiftId);
-  const [skill, setSkill] = useState("");
-  const [level, setLevel] = useState<Level>("Worked alone");
-  const [statement, setStatement] = useState("");
+  const [skill, setSkill] = useState(draft?.skill ?? "");
+  const [level, setLevel] = useState<Level>(draft?.level ?? "Worked alone");
+  const [statement, setStatement] = useState(draft?.statement ?? "");
   const statementRef = useRef("");
   const wordCount = statement.trim().split(/\s+/).filter(Boolean).length;
   const [listening, setListening] = useState(false);
@@ -57,10 +89,18 @@ export default function Path() {
 
   useEffect(() => {
     statementRef.current = statement;
-  }, [statement]);
+    // Save every keystroke in this browser right away.
+    saveText(
+      DRAFT_KEY,
+      JSON.stringify({ shiftId, skill, level, statement } satisfies ProofDraft),
+    );
+  }, [shiftId, skill, level, statement]);
 
   useEffect(() => {
-    if (shift) setSkill(shift.skills[0]);
+    if (!shift) return;
+    // Keep the saved skill when it still fits this shift. Otherwise take
+    // the first skill of the shift.
+    if (!shift.skills.includes(skill)) setSkill(shift.skills[0]);
     // A draft from the old shift does not describe the new one.
     setExtracted(null);
   }, [shiftId]);
@@ -228,6 +268,8 @@ export default function Path() {
     try {
       // The API checks the word count, the skill and the level.
       await submitProof({ shiftId, skill, statement: statement.trim(), level });
+      // Sent. Clear the saved draft so it does not come back next time.
+      saveText(DRAFT_KEY, "");
       setStatement("");
       setExtracted(null);
       setError("");
@@ -442,6 +484,21 @@ export default function Path() {
 
             {error && <p className="form-error">{error}</p>}
 
+            {statement.trim() && (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  saveText(DRAFT_KEY, "");
+                  setStatement("");
+                  setSkill("");
+                  setExtracted(null);
+                  setError("");
+                }}
+              >
+                Clear saved draft
+              </button>
+            )}
             <button
               className="btn btn-primary"
               disabled={!shift || !skill || !statement.trim()}
