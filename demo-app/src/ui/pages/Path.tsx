@@ -370,16 +370,16 @@ export default function Path() {
                   style={{
                     width: "100%",
                     height: "6px",
-                    border: "1px solid var(--fog)",
+                    border: "1px solid #000",
                     marginTop: "0.4rem",
-                    background: "var(--paper)",
+                    background: "#fff",
                   }}
                 >
                   <div
                     style={{
                       height: "100%",
                       width: (Math.max(2, whisperProgress)) + "%",
-                      background: "var(--ink)",
+                      background: "#000",
                       transition: "width 0.2s",
                     }}
                   />
