@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Toast, VerifiedBadge } from "../components/ui";
 import { formatDate, formatLongDate, useStore } from "../store";
 import type { Level } from "../types";
@@ -59,9 +60,9 @@ export default function Verify() {
         <div className="card empty-state">
           <h3>Inbox clear</h3>
           <p>New proof requests will appear here.</p>
-          <a href="/path" className="btn btn-ghost">
+          <Link to="/path" className="btn btn-ghost">
             Add a demo proof
-          </a>
+          </Link>
         </div>
       )}
 

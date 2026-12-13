@@ -28,6 +28,12 @@ npm run build
 npm run preview
 ```
 
+To test the extraction rule:
+
+```bash
+npm test
+```
+
 ## Notes
 
 - The app uses React, TypeScript and Vite. It needs no database or server.
