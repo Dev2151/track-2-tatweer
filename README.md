@@ -6,6 +6,8 @@
 
 A hiring app for seasonal youth work in Al Dhafra (الظفرة), UAE (ages 15-21). It turns short event shifts into witness-confirmed proof of skill that employers can read.
 
+![Two phones: the find-a-shift home screen and the say-what-you-did proof screen](assets/two-phones.jpg)
+
 Read the full proposal: [Shawarma.md](Shawarma.md). Progress notes: [PROGRESS.md](PROGRESS.md).
 
 ## 1. Problem
