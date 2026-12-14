@@ -1,25 +1,65 @@
-# Shawarma (Sha)
+<a id="top"></a>
 
-**Live demo:** https://dev2151.github.io/track-2-tatweer/
-**Repo:** https://github.com/Dev2151/track-2-tatweer
+<div align="center">
 
-**Run it locally:** see [RUN.md](RUN.md). On Windows, double-click `run.bat`. On Mac or Linux, run `sh run.sh`. Then open http://127.0.0.1:8000/.
+<img src="assets/two-phones.jpg" alt="Two phones: the find-a-shift home screen and the say-what-you-did proof screen" width="640">
 
-A hiring app for seasonal youth work in Al Dhafra (الظفرة), UAE (ages 15-21). It turns short event shifts into witness-confirmed proof of skill that employers can read.
+# 🌯 SHAWARMA &nbsp;`SHA`
 
-![Two phones: the find-a-shift home screen and the say-what-you-did proof screen](assets/two-phones.jpg)
+**A hiring app for seasonal youth work in Al Dhafra (الظفرة), UAE.**<br>
+It turns short event shifts into witness-confirmed proof of skill that employers can read.
 
-Read the full proposal: [Shawarma.md](Shawarma.md). Progress notes: [PROGRESS.md](PROGRESS.md).
+![Demo](https://img.shields.io/badge/LIVE-DEMO-000000?style=for-the-badge&labelColor=000000&color=000000)
+![Ages](https://img.shields.io/badge/AGES-15_to_21?style=for-the-badge&labelColor=000000&color=f1eee6)
+![Stack](https://img.shields.io/badge/STACK-REACT_·_VITE_·_TS?style=for-the-badge&labelColor=000000&color=f1eee6)
+![License](https://img.shields.io/badge/LICENSE-APACHE_2.0?style=for-the-badge&labelColor=000000&color=f1eee6)
+
+**[▶ Live demo](https://dev2151.github.io/track-2-tatweer/)** &nbsp;·&nbsp; **[Proposal](Shawarma.md)** &nbsp;·&nbsp; **[Progress](PROGRESS.md)** &nbsp;·&nbsp; **[Run it](RUN.md)** &nbsp;·&nbsp; **[Repo](https://github.com/Dev2151/track-2-tatweer)**
+
+<sub>**Run it locally:** see [RUN.md](RUN.md). Windows: double-click `run.bat`. Mac or Linux: `sh run.sh`. Then open http://127.0.0.1:8000/.</sub>
+
+</div>
+
+<br>
+
+<table>
+<tr>
+<td align="center" width="33%"><h3>🎙️ SPEAK</h3>Record a short voice note after the shift, in Arabic or English.</td>
+<td align="center" width="33%"><h3>✅ VERIFY</h3>The supervisor who ran the shift confirms or declines.</td>
+<td align="center" width="33%"><h3>🔗 SHARE</h3>Confirmed skills build a passport with a read-only link.</td>
+</tr>
+</table>
+
+> Read the full proposal: [Shawarma.md](Shawarma.md). Progress notes: [PROGRESS.md](PROGRESS.md).
+
+## Contents
+
+- [1. Problem](#1-problem)
+- [2. Solution](#2-solution)
+- [3. Who it is for](#3-who-it-is-for)
+- [4. Tech stack](#4-tech-stack)
+- [5. How to run it](#5-how-to-run-it)
+- [6. Proof and simulations](#6-proof-and-simulations)
+- [7. Sources and citations (claim -> source)](#7-sources-and-citations-claim---source)
+- [8. Scalability and cost](#8-scalability-and-cost)
+- [9. Impact (how we will measure it)](#9-impact-how-we-will-measure-it)
+- [10. Screenshots](#10-screenshots)
+- [11. Team and licence](#11-team-and-licence)
+
+---
 
 ## 1. Problem
 
 Seasonal events create real work and real skills, but the record disappears when the event ends. A young worker leaves with a payment note or a chat message, not a clear record of what they did. A supervisor may remember the worker was helpful, but that memory never becomes a shareable record. A conventional CV is hard to build from brief, informal shifts. The result is an evidence gap between doing the work and being able to show it.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 2. Solution
 
 Shawarma captures the work at the end of the shift, when it is fresh. The worker speaks a short voice note in Arabic or English about what they did. A rule turns the words into a skill, a level and a short statement. The worker reviews the draft before sending it. The supervisor who ran the shift confirms or declines the request. A confirmed skill goes on a shareable Proof-of-Work Passport, with a CV-ready summary.
 
-The app does not rate the worker. A named witness does. Each passport entry names the confirming supervisor and their role.
+> [!IMPORTANT]
+> **The app does not rate the worker. A named witness does.** Each passport entry names the confirming supervisor and their role.
 
 ### How it works
 
@@ -40,11 +80,15 @@ Screens in the demo: Home, Shifts (six sample shifts, search and filter, apply),
 
 The demo is one static site. The React front end in `demo-app/` holds the rules too, in `demo-app/src/local/`: the sample data, the extraction rule, the state machine, the passport and the share links. There is no server and no network request, so the site works from GitHub Pages alone. All data is sample data, and it starts fresh when the page loads.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 3. Who it is for
 
 - Young workers (15 to 21) in Al Dhafra who take short shifts at festivals and events.
 - Supervisors who ran a shift and can confirm what a worker did.
 - Employers who need concrete examples of a candidate's experience, not broad claims.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 4. Tech stack
 
@@ -67,6 +111,8 @@ flowchart TB
 - Hosting: GitHub Pages only.
 - Tests: 20 tests (`npm test` in `demo-app/`) cover the extraction rule, local date, selectors, state machine and passport. Build: `tsc -b && vite build` passes.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 5. How to run it
 
 The demo is one process.
@@ -88,11 +134,15 @@ npm run build    # tsc -b && vite build
 
 A pass looks like `built in` with no TypeScript errors.
 
-To put the site online, push to `main`. The Rebuild demo site workflow builds `demo-app/` into `app/`, and GitHub Pages serves it.
+> [!TIP]
+> To put the site online, push to `main`. The Rebuild demo site workflow builds `demo-app/` into `app/`, and GitHub Pages serves it.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 6. Proof and simulations
 
-These are measured checks, not claims. All run from the repo as-is.
+> [!NOTE]
+> These are measured checks, not claims. All run from the repo as-is.
 
 | Check | Command | Result |
 |---|---|---|
@@ -102,7 +152,10 @@ These are measured checks, not claims. All run from the repo as-is.
 | Voice flow | browser speech API (ar-SA, en-US) + Whisper-tiny | downloads once, progress bar, fallback |
 | Supervisor flow | confirm / decline with timestamp | tied to the record |
 
-The flow is simulated end to end in the demo: a worker speaks, a draft is made, a supervisor confirms, and a passport is shared. No real user accounts are used; all data is sample data in the page.
+> [!NOTE]
+> The flow is simulated end to end in the demo: a worker speaks, a draft is made, a supervisor confirms, and a passport is shared. No real user accounts are used; all data is sample data in the page.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 7. Sources and citations (claim -> source)
 
@@ -123,7 +176,10 @@ What this means for Shawarma:
 - The Liwa Dates Festival and the Al Dhafra Festival are the days and the crowds our workers would be working. That is what makes the Al Dhafra link real rather than stated.
 - The ILO and OECD papers cut both ways. They support that proven work helps. They also say a credential alone does not get a job. Shawarma asks for a named supervisor, not a badge, because of that.
 
-All Shawarma adoption numbers in this README are measures to collect, not results we have.
+> [!WARNING]
+> All Shawarma adoption numbers in this README are measures to collect, not results we have.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 8. Scalability and cost
 
@@ -152,30 +208,49 @@ Cost table per 1,000 proofs (model, demo scale):
 | Domain (optional) | not included |
 | Total infra per 1,000 proofs | 0 AED / 0 USD at demo scale |
 
-Note: this is a demo. Real accounts and a database would add cost; those are not priced here because they are not built.
+> [!NOTE]
+> This is a demo. Real accounts and a database would add cost; those are not priced here because they are not built.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 9. Impact (how we will measure it)
 
-These are measures to collect, not results we have:
+> [!WARNING]
+> These are measures to collect, not results we have:
+
+
 - Proofs confirmed per week.
 - Share of proofs confirmed by a named supervisor.
 - Workers who reuse the passport for a second application.
 
 The unit's own log would record: each proof request, the supervisor's confirm/decline decision with timestamp, and the passport share events. These are measures. This repo does not claim measured adoption.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 10. Screenshots
 
-English screen:
+<table>
+<tr>
+<td align="center" width="50%"><b>English</b><br><br><img src="assets/screenshot-en.jpg" alt="English screen"></td>
+<td align="center" width="50%"><b>Arabic (RTL)</b><br><br><img src="assets/screenshot-ar.jpg" alt="Arabic screen"></td>
+</tr>
+</table>
 
-![English screen](assets/screenshot-en.jpg)
-
-Arabic screen (RTL):
-
-![Arabic screen](assets/screenshot-ar.jpg)
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 11. Team and licence
 
-- Dev2151, github.com/Dev2151
-- ehenyi-cpu, github.com/ehenyi-cpu
+| | |
+| --- | --- |
+| **Dev2151** | [github.com/Dev2151](https://github.com/Dev2151) |
+| **ehenyi-cpu** | [github.com/ehenyi-cpu](https://github.com/ehenyi-cpu) |
 
 Apache 2.0. Copyright 2026 Dev2151, contributors Dev2151 and ehenyi-cpu. See [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+<sub>**Shawarma (Sha)** · Track 2 · December 2026 · Apache 2.0<br>Dev2151 &amp; ehenyi-cpu</sub>
+
+</div>

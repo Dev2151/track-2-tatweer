@@ -1,10 +1,16 @@
-# Shawarma front end
+<div align="center">
 
-The screens of the Shawarma demo, and the rules they use. The app is one static
-site: the rules run in this browser, in `src/local/`, so there is no server and
-no API address.
+# 🌯 SHAWARMA FRONT END
 
-## Run it
+<sub>React + Vite + TypeScript · rules in the browser · no server</sub>
+
+</div>
+
+> The screens of the Shawarma demo, and the rules they use. The app is one static
+> site: the rules run in this browser, in `src/local/`, so there is no server and
+> no API address.
+
+## ▶ Run it
 
 ```bash
 cd demo-app
@@ -20,17 +26,18 @@ Tests:
 npm test         # 20 tests of the rules
 ```
 
-## Build
+## 📦 Build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-The build is a set of static files. Push to `main` and the Rebuild demo site
-workflow copies the build into `app/`, which GitHub Pages serves.
+> [!TIP]
+> The build is a set of static files. Push to `main` and the Rebuild demo site
+> workflow copies the build into `app/`, which GitHub Pages serves.
 
-## Change the screens
+## 🧩 Change the screens
 
 | Folder | What is in it |
 | --- | --- |

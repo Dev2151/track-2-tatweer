@@ -1,30 +1,73 @@
-# Run the Shawarma app on your computer
+<div align="center">
 
-No install is needed. You need Python 3, or Node.js. The app is one static site, and it needs no server of its own.
+# 🌯 RUN SHAWARMA ON YOUR COMPUTER
 
-1. Windows: double-click `run.bat`.
-   Mac or Linux: run `sh run.sh`.
-2. Your browser opens http://127.0.0.1:8000/. The page sends you to the app.
+<sub>You need Python 3, or Node.js 18 or newer. Nothing else.</sub>
 
-All data is sample data. It starts fresh when the page loads. A share link carries the passport in the link, so it works on any device.
+</div>
 
-Stop the server with Ctrl+C.
+> [!NOTE]
+> The app is one static site. It has no server, no database and no API address.
 
-## What is in the folder
+## 🪟 Windows
 
-- `app/` — the built app. This is what GitHub Pages serves.
-- `demo-app/` — the React source, with the rules in `demo-app/src/local/`.
-- `assets/` — the images for this README.
-- `docs/` — the data-flow drawing.
+1. Double-click `run.bat`.
+2. Open http://127.0.0.1:8000/ in your browser. It opens the app in `app/`.
 
-## Change the app
+## 🍎🐧 macOS or Linux
 
-    cd demo-app
-    npm ci
-    npm run dev      # live dev site at http://127.0.0.1:5173/
-    npm test         # 20 rule tests
-    npm run build    # writes demo-app/dist/, copy it to app/
+1. Open a terminal in this folder.
+2. Run `./run.sh` (or `bash run.sh`).
+3. Open http://127.0.0.1:8000/ in your browser.
 
-## Do it by hand
+> [!IMPORTANT]
+> The app needs a small server. A double click on `index.html` is not enough,
+> because the browser blocks the script files.
 
-    python -m http.server 8000
+## If Python is not installed
+
+Install Node.js, then run this in the folder and open the address it prints:
+
+```
+npx --yes serve .
+```
+
+## The four screens
+
+| Screen | What to do |
+|---|---|
+| Shifts | Pick a shift and press APPLY, then MARK AS WORKED. |
+| My path | Pick that shift, type what you did (10 words or more), then SEND TO SUPERVISOR. |
+| Verify | Press CONFIRM SKILL. |
+| Passport | The confirmed skill is there. COPY LINK makes a read-only link that carries the passport. |
+
+> [!TIP]
+> The demo data lives in the page. A reload starts again from the sample data.
+
+## Run the source and the tests
+
+```
+cd demo-app
+npm install
+npm run dev      # http://127.0.0.1:3001
+npm test         # 20 tests of the rules
+npm run build    # writes demo-app/dist
+```
+
+`app/` is the built site. To make `app/` again from `demo-app/`:
+
+```
+cd demo-app
+npm ci
+npm run build
+rm -rf ../app/assets ../app/index.html
+cp -r dist/. ../app/
+```
+
+---
+
+<div align="center">
+
+<sub>**Shawarma (Sha)** · Track 2 · December 2026 · Apache 2.0<br>Dev2151 &amp; ehenyi-cpu</sub>
+
+</div>

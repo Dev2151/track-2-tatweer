@@ -1,8 +1,45 @@
-# Shawarma: what we are doing, and where we are
+<a id="top"></a>
 
-December 2026. Track 2. Team: Dev2151 and ehenyi-cpu.
+<div align="center">
 
-The proposal is in `Shawarma.md`. The demo app is in `app/` and its source is in `demo-app/`.
+# 🌯 SHAWARMA: WHAT WE ARE DOING, AND WHERE WE ARE
+
+<sub>December 2026 · Track 2 · Team: Dev2151 and ehenyi-cpu</sub>
+
+![Tests](https://img.shields.io/badge/TESTS-20_PASS?style=for-the-badge&labelColor=000000&color=000000)
+![Fixed](https://img.shields.io/badge/ISSUES_FIXED-17?style=for-the-badge&labelColor=000000&color=f1eee6)
+![Open](https://img.shields.io/badge/ISSUES_OPEN-8?style=for-the-badge&labelColor=000000&color=f1eee6)
+![Stage](https://img.shields.io/badge/STAGE-DEMO?style=for-the-badge&labelColor=000000&color=f1eee6)
+
+**[▶ Live demo](https://dev2151.github.io/track-2-tatweer/)** &nbsp;·&nbsp; **[Proposal](Shawarma.md)** &nbsp;·&nbsp; **[Progress](PROGRESS.md)** &nbsp;·&nbsp; **[Run it](RUN.md)** &nbsp;·&nbsp; **[Repo](https://github.com/Dev2151/track-2-tatweer)**
+
+</div>
+
+<br>
+
+The proposal is in [`Shawarma.md`](Shawarma.md). The demo app is in `app/` and its source is in `demo-app/`.
+
+| At a glance | |
+| --- | --- |
+| **Screens** | Home · Shifts · Path · Verify · Passport |
+| **Rules tests** | 20 tests, 20 pass |
+| **Bugs** | 17 fixed, 8 open (section 8) |
+| **Used by real workers or supervisors** | Not yet |
+
+## Contents
+
+- [1. What we are doing](#1-what-we-are-doing)
+- [2. What works now](#2-what-works-now)
+- [3. What is sample data, and what is assumed](#3-what-is-sample-data-and-what-is-assumed)
+- [4. What we tested](#4-what-we-tested)
+- [5. What is not built](#5-what-is-not-built)
+- [6. Progress so far](#6-progress-so-far)
+- [7. Next four steps](#7-next-four-steps)
+- [8. Bugs and issues found](#8-bugs-and-issues-found)
+- [9. How to run it](#9-how-to-run-it)
+- [10. How the site is built](#10-how-the-site-is-built)
+
+---
 
 ## 1. What we are doing
 
@@ -10,7 +47,10 @@ A hiring app for seasonal youth work in Al Dhafra, for ages 15 to 21.
 
 A worker takes a short event shift. After the shift, the worker speaks about what they did. A rule turns the words into a skill, a level and a short statement. The supervisor who ran the shift confirms or declines it. A confirmed skill goes on a shareable passport.
 
-The app does not rate the worker. A named witness does.
+> [!IMPORTANT]
+> **The app does not rate the worker. A named witness does.**
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 2. What works now
 
@@ -33,6 +73,8 @@ Other parts that work:
 - The state lives in the browser tab. A reload starts again from the sample data.
 - The screens and the rules are separate folders in one project. See section 10.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 3. What is sample data, and what is assumed
 
 Sample data, not real users, not real shifts:
@@ -42,11 +84,15 @@ Sample data, not real users, not real shifts:
 - One named supervisor for each shift, six in all, for example Ali Al Marri, events lead, and Fatima Al Ketbi, stage manager.
 - Pay rates of 30 AED an hour, as a sample.
 
-Assumptions:
+> [!WARNING]
+> **Assumptions, not facts:**
+
 
 - A supervisor will answer in 72 hours. This is a target, not a measured value.
 - A rule can turn speech into a skill. It works on the sample vocabulary only.
 - Employers will trust a witness-confirmed record. This is the question the pilot must answer.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 4. What we tested
 
@@ -63,7 +109,12 @@ Assumptions:
 | Passport link | The link encodes and decodes the confirmed skills in a test. Not yet opened on a real second phone. | machine |
 | Worker and supervisor use | Not done. No worker and no supervisor has used the app. | nobody |
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 5. What is not built
+
+> [!CAUTION]
+> This is a demo. The gaps below are known and listed on purpose.
 
 - No server, no accounts, no database. A real pilot needs one, because two phones must see the same proof.
 - No login. The verify screen has a demo switch for the acting supervisor, so anyone can pick a supervisor and confirm.
@@ -72,6 +123,8 @@ Assumptions:
 - The passport link is a snapshot. A confirmation made after the link is copied does not appear in that link.
 - No PDF file. Save as PDF uses the browser print dialog.
 - No tests for the screens or the full flow. The tests cover the logic only.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 6. Progress so far
 
@@ -84,7 +137,9 @@ Assumptions:
 | December | Extraction tests, bug fixes, rebuild workflow | this PR |
 | December | Bug fixes, Arabic rule, shareable link, front end split from the logic | this PR |
 
-The live demo is `https://dev2151.github.io/track-2-tatweer/`.
+**Live demo:** <https://dev2151.github.io/track-2-tatweer/>
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 7. Next four steps
 
@@ -93,9 +148,12 @@ The live demo is `https://dev2151.github.io/track-2-tatweer/`.
 3. Send a notice to the supervisor when a request arrives.
 4. Test with five real workers and two real supervisors in Al Dhafra, and write down what they say.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 8. Bugs and issues found
 
-Found by reading the source and by running the build and the tests. No worker and no supervisor has used the app yet.
+> [!NOTE]
+> Found by reading the source and by running the build and the tests. No worker and no supervisor has used the app yet.
 
 ### 8.1 Fixed
 
@@ -132,6 +190,8 @@ Found by reading the source and by running the build and the tests. No worker an
 | 24 | An old passport link (`#/passport?d=...`) no longer opens. A link must be made again from the passport screen. | `demo-app/src/ui/pages/Passport.tsx` |
 | 25 | Whisper-tiny is weak on Arabic speech. The browser API stays the default for Arabic. | `demo-app/src/adapters/whisper.ts` |
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 9. How to run it
 
 The demo is one process.
@@ -154,8 +214,11 @@ npm test         # 20 tests: the extraction rule, the date, the selectors, the s
 `app/` is the built site for GitHub Pages. There is nothing else to start, because
 the rules run in the browser.
 
-Push to `main`. The **Rebuild demo site** workflow builds `demo-app/` into `app/`
+> [!TIP]
+> Push to `main`. The **Rebuild demo site** workflow builds `demo-app/` into `app/`
 and commits it. GitHub Pages then serves `app/`.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 10. How the site is built
 
@@ -173,3 +236,11 @@ The site is one project. The screens and the rules both live in `demo-app/`.
 The screens call the paths in `demo-app/src/api/endpoints.ts`. Each path is
 answered in `demo-app/src/local/api.ts`, in the shape the server used to give.
 No request leaves the page, so the site works on any static host.
+
+---
+
+<div align="center">
+
+<sub>**Shawarma (Sha)** · Track 2 · December 2026 · Apache 2.0<br>Dev2151 &amp; ehenyi-cpu</sub>
+
+</div>
