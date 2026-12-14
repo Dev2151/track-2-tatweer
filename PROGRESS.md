@@ -14,7 +14,7 @@ The app does not rate the worker. A named witness does.
 
 ## 2. What works now
 
-The demo has two parts: a Node API in `server/` and a React front end in `demo-app/`. The front end calls the API over HTTP. All data is sample data, and the server saves it.
+The demo is one static site: React in `demo-app/`, with the rules in `demo-app/src/local/`. There is no server and no network request. All data is sample data, and it starts fresh when the page loads.
 
 | Screen | What works now |
 | --- | --- |
@@ -22,7 +22,7 @@ The demo has two parts: a Node API in `server/` and a React front end in `demo-a
 | Shifts | Six sample shifts. Search by role, event, skill or supervisor. Filter by area and type. Apply to a shift. |
 | Path | Pick a completed shift, speak the proof, or type it. A rule fills the skill and the level from the words. The extracted result is shown before the worker sends it. The screen says when the rule found no skill word. |
 | Verify | Supervisor view. A request shows the statement, the shift and the skill. The supervisor sets the level, adds a note, then confirms or declines. A demo switch picks which named supervisor is signed in. |
-| Passport | The confirmed skills only. Copy link, read aloud, save as PDF. Copy link asks the API for a token, so the link opens read-only on another phone. |
+| Passport | The confirmed skills only. Copy link, read aloud, save as PDF. Copy link makes a token in the browser, so the link opens read-only. |
 
 Other parts that work:
 
@@ -30,8 +30,8 @@ Other parts that work:
 - Voice input with the browser speech API. Arabic uses `ar-SA`, English uses `en-US`.
 - Local speech-to-text with Whisper-tiny in the browser. It downloads once, shows a progress bar, and falls back to the browser API when it fails.
 - The rule reads Arabic words as well as English words for the sample skills.
-- The server saves the state in `server/data/state.json`.
-- The back end and the front end are separate projects, so the screens can be replaced without a new back end. See section 10.
+- The state lives in the browser tab. A reload starts again from the sample data.
+- The screens and the rules are separate folders in one project. See section 10.
 
 ## 3. What is sample data, and what is assumed
 
@@ -53,10 +53,8 @@ Assumptions:
 | Test | Result | Who ran it |
 | --- | --- | --- |
 | Build | `tsc -b && vite build` passes, no error | machine |
-| Rules, state and API | `npm test` in `server/` passes, 40 tests: the extraction rule, the local date, the selectors, the state machine, the passport, the statement bridge and every API path | machine (Buffy) |
-| The statement model | `cactus statement` in the fork returned a JSON record for a spoken sentence, and `/api/extract` returned the same record in the reply | machine (Buffy) |
-| The API alone | `curl` on `/api/health`, `/api/bootstrap` and `/api/shares/:token` gives the expected JSON | machine (Buffy) |
-| The screens with the API | Switched the acting supervisor, confirmed a request, sent a proof, made a share link and opened it read-only. No console error. | machine (Buffy) |
+| Rules and state | `npm test` in `demo-app/` passes, 20 tests: the extraction rule, the local date, the selectors, the state machine and the passport | machine (Buffy) |
+| The screens with no server | Switched the acting supervisor, confirmed a request, sent a proof and made a share link, with the network idle. No console error. | machine (Buffy) |
 | Whisper in the browser | The model loads, audio is decoded and transcribed, no console error | ehenyi-cpu |
 | Real English speech | Whisper-tiny transcribed "How old is the Brooklyn Bridge?" exactly | ehenyi-cpu |
 | Real Arabic speech, Jordanian dialect | Whisper-tiny and Whisper-base both give a weak result. The browser API stays the default for Arabic. | ehenyi-cpu |
@@ -130,24 +128,13 @@ Found by reading the source and by running the build and the tests. No worker an
 | 20 | You cannot mark an applied shift as worked. "Apply" only makes it "applied", so a new proof is possible only for the two shifts in the sample data. | `core/reducer.ts` |
 | 21 | There is no service worker, so the app does not open offline, although the proposal says offline first. | build |
 | 22 | The language switch changes the direction only. The labels stay in English. | `ui/` |
-| 23 | The level guess uses keyword lists. Unusual wording gives no level, and the screen then keeps the level the worker picked. | `server/src/domain/extract.ts` |
+| 23 | The level guess uses keyword lists. Unusual wording gives no level, and the screen then keeps the level the worker picked. | `demo-app/src/local/domain/extract.ts` |
 | 24 | An old passport link (`#/passport?d=...`) no longer opens. A link must be made again from the passport screen. | `demo-app/src/ui/pages/Passport.tsx` |
 | 25 | Whisper-tiny is weak on Arabic speech. The browser API stays the default for Arabic. | `demo-app/src/adapters/whisper.ts` |
 
 ## 9. How to run it
 
-The demo has two processes. Start the API first, because the front end reads from it.
-
-**1. The API**
-
-```
-cd server
-npm start        # http://127.0.0.1:8787/api
-```
-
-The server needs Node 22.18 or newer. It has no dependencies, so there is no install step.
-
-**2. The front end**
+The demo is one process.
 
 ```
 cd demo-app
@@ -155,73 +142,34 @@ npm install
 npm run dev      # http://127.0.0.1:3001
 ```
 
-The dev server sends `/api` to port 8787. Set `VITE_API_BASE` to use another address.
-
 **Tests**
 
 ```
-cd server
-npm test         # 40 tests: the rules, the state, the passport and the API
+cd demo-app
+npm test         # 20 tests: the extraction rule, the date, the selectors, the state and the passport
 ```
-
-**The statement model (optional)**
-
-The extraction can keep the spoken words one to one and add the capital letters
-and the full stop. That model is the fork of Cactus Compute's Needle in
-`Dev2151/track2tatweer`; it is not in this repository. To use it, install the
-fork, then start the API with these two variables:
-
-```
-CACTUS_PYTHON=python CACTUS_PATH=/path/to/track2tatweer npm start
-```
-
-Without them, or with `CACTUS_DISABLED=1`, the words stay as they were said and
-the app works the same. One model call takes about 10 seconds on a laptop, so
-the voice step waits for it.
 
 **The live demo**
 
-`app/` is the built front end for GitHub Pages. Pages serves files only, so the
-site needs the API on a public address.
+`app/` is the built site for GitHub Pages. There is nothing else to start, because
+the rules run in the browser.
 
-1. On render.com, choose **New > Blueprint** and pick this repository. The
-   `render.yaml` file sets the service up: Node 24, `HOST=0.0.0.0`, the free plan.
-2. Copy the service address, for example `https://shawarma-api.onrender.com`.
-3. Set the repository variable `API_BASE` to that address plus `/api`.
-4. Run the **Rebuild demo site** workflow.
+Push to `main`. The **Rebuild demo site** workflow builds `demo-app/` into `app/`
+and commits it. GitHub Pages then serves `app/`.
 
-With no `API_BASE` value, the site shows the "API is not connected" screen. The
-free plan sleeps after 15 minutes with no request, so open the demo once before
-the judges look. `server/README.md` has the same steps.
+## 10. How the site is built
 
-The `Rebuild demo site` workflow runs the API tests, builds the front end and
-commits `app/` after a change to `demo-app/` or `server/`.
-
-## 10. How to change the front end
-
-The back end and the front end are separate projects. They talk over HTTP only.
+The site is one project. The screens and the rules both live in `demo-app/`.
 
 | Folder | What is in it |
 | --- | --- |
-| `server/src/` | The API: the types, the sample data, the date, the extraction rule, the state machine, the selectors, the passport, the store and the HTTP paths. No React and no browser code. |
-| `server/tests/` | The tests of the rules and of the API. |
-| `demo-app/src/api/` | The only link to the back end: the client, one function for each path, and the types of the JSON. |
+| `demo-app/src/local/` | The rules: the types, the sample data, the date, the extraction rule, the state machine, the selectors, the passport, the store and the paths the screens call. No React. |
+| `demo-app/tests/` | The tests of the rules. |
+| `demo-app/src/api/` | The only link between the screens and the rules: one function for each path, and the types of the data. |
 | `demo-app/src/ui/` | The React screens, the routing and the layout. |
 | `demo-app/src/adapters/` | Browser services: speech output and local Whisper speech-to-text. |
-| `demo-app/src/main.tsx` | The only file that mounts a front end. |
+| `demo-app/src/main.tsx` | The only file that mounts the app. |
 
-To use another front end, keep `server/` and replace `demo-app/`. The new front
-end needs no app rule of its own:
-
-1. Call `GET /api/bootstrap` when the app opens. One reply has the worker, the
-   shifts, the supervisors, the worker's proofs, the inbox of the acting
-   supervisor and the passport.
-2. Call `POST /api/proofs`, `POST /api/proofs/:id/confirm`,
-   `POST /api/proofs/:id/decline`, `POST /api/applications`,
-   `POST /api/acting-supervisor` and `POST /api/extract`, then read the state
-   again.
-3. Use `GET /api/passport`, `POST /api/shares` and `GET /api/shares/:token` for
-   the passport and the shared link.
-
-`server/README.md` lists every path, body and reply. A web page, a phone app or
-another framework can all use the same API.
+The screens call the paths in `demo-app/src/api/endpoints.ts`. Each path is
+answered in `demo-app/src/local/api.ts`, in the shape the server used to give.
+No request leaves the page, so the site works on any static host.

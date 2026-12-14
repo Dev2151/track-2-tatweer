@@ -1,7 +1,6 @@
 # Shawarma (Sha)
 
 **Live demo:** https://dev2151.github.io/track-2-tatweer/
-**Hosted API:** https://shawarma-api-iwfj.onrender.com/api (Render free plan, sleeps after 15 min idle)
 **Repo:** https://github.com/Dev2151/track-2-tatweer
 
 A hiring app for seasonal youth work in Al Dhafra (الظفرة), UAE (ages 15-21). It turns short event shifts into witness-confirmed proof of skill that employers can read.
@@ -37,9 +36,7 @@ flowchart LR
 
 Screens in the demo: Home, Shifts (six sample shifts, search and filter, apply), Path (pick a completed shift, speak or type the proof), Verify (supervisor view, confirm or decline, demo switch for the acting supervisor), Passport (confirmed skills only, copy link, read aloud, save as PDF).
 
-The demo has two parts: a Node API in `server/` and a React front end in `demo-app/`. They talk over HTTP, so the screens can be replaced without a new back end. All data is sample data, and the server saves it.
-
-The API is on a public address for the live demo. The free plan sleeps after 15 minutes with no request, so open the demo once before the judges look.
+The demo is one static site. The React front end in `demo-app/` holds the rules too, in `demo-app/src/local/`: the sample data, the extraction rule, the state machine, the passport and the share links. There is no server and no network request, so the site works from GitHub Pages alone. All data is sample data, and it starts fresh when the page loads.
 
 ## 3. Who it is for
 
@@ -51,40 +48,26 @@ The API is on a public address for the live demo. The free plan sleeps after 15 
 
 ```mermaid
 flowchart TB
-    subgraph Frontend
+    subgraph Site[One static site]
         R[React + Vite]
+        L[Rules in the browser]
         V[Browser Speech API / Whisper-tiny]
     end
-    subgraph Backend
-        N[Node 22 + TypeScript]
-        S[(JSON store)]
-    end
-    R <-->|HTTP /api| N
-    N --> S
+    R --> L
+    R --> V
 ```
 
-- Back end: Node 22.18+, TypeScript run directly by Node, no dependencies. State, rules, sample data, extraction, state machine, selectors, passport, store and HTTP paths.
-- Front end: React + Vite (TypeScript), in `demo-app/`.
-- Optional statement model: a fork of Cactus Compute's Needle (`Dev2151/track2tatweer`) that capitalises and punctuates the spoken words. Optional; the app works without it.
+- One site: React + Vite (TypeScript) in `demo-app/`. The rules run in the browser, in `demo-app/src/local/`: state, sample data, extraction, state machine, selectors, passport, store and the paths the screens call.
+- No server, no API address, no hosting account. GitHub Pages serves the built files.
+- Statement text: the words stay as the worker said them. The optional statement model is not part of this site.
 - Voice: browser speech API (Arabic `ar-SA`, English `en-US`) plus local Whisper-tiny in the browser (downloads once, with progress bar and fallback).
 - Language switch: English and Arabic, sets page language and text direction, saves the choice.
-- Hosting: GitHub Pages for the front end, Render free plan for the API (`render.yaml`).
-- Tests: 40 server tests (`npm test` in `server/`) cover the extraction rule, local date, selectors, state machine, passport, statement bridge and every API path. Build: `tsc -b && vite build` passes.
+- Hosting: GitHub Pages only.
+- Tests: 20 tests (`npm test` in `demo-app/`) cover the extraction rule, local date, selectors, state machine and passport. Build: `tsc -b && vite build` passes.
 
 ## 5. How to run it
 
-The demo has two processes. Start the API first.
-
-1. The API
-
-```
-cd server
-npm start        # http://127.0.0.1:8787/api
-```
-
-The server needs Node 22.18 or newer. It has no dependencies, so there is no install step. `npm run dev` restarts on a file change. `npm test` runs the 40 tests. A pass looks like `tests 40, pass 40, fail 0`.
-
-2. The front end
+The demo is one process.
 
 ```
 cd demo-app
@@ -92,7 +75,7 @@ npm install
 npm run dev      # http://127.0.0.1:3001
 ```
 
-The dev server sends `/api` to port 8787. Set `VITE_API_BASE` to use another address.
+`npm test` runs the 20 tests. A pass looks like `tests 20, pass 20, fail 0`.
 
 To build the front end:
 
@@ -101,9 +84,9 @@ cd demo-app
 npm run build    # tsc -b && vite build
 ```
 
-A pass looks like `built in` with no TypeScript errors and 53 modules.
+A pass looks like `built in` with no TypeScript errors.
 
-To put the API online: on render.com choose New > Blueprint and pick this repository. `render.yaml` sets it up. Then set the repository variable `API_BASE` to the service address plus `/api`, and run the Rebuild demo site workflow. `server/README.md` has the same steps and the full endpoint list.
+To put the site online, push to `main`. The Rebuild demo site workflow builds `demo-app/` into `app/`, and GitHub Pages serves it.
 
 ## 6. Proof and simulations
 
@@ -111,13 +94,13 @@ These are measured checks, not claims. All run from the repo as-is.
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `npm test` (in `server/`) | 40 tests, 40 pass, 0 fail |
+| Rules tests | `npm test` (in `demo-app/`) | 20 tests, 20 pass, 0 fail |
 | TypeScript build | `tsc -b` | no errors |
-| Front-end build | `vite build` | 53 modules, built in |
+| Front-end build | `vite build` | built in, no errors |
 | Voice flow | browser speech API (ar-SA, en-US) + Whisper-tiny | downloads once, progress bar, fallback |
 | Supervisor flow | confirm / decline with timestamp | tied to the record |
 
-The flow is simulated end to end in the demo: a worker speaks, a draft is made, a supervisor confirms, and a passport is shared. No real user accounts are used; all data is sample data saved by the server.
+The flow is simulated end to end in the demo: a worker speaks, a draft is made, a supervisor confirms, and a passport is shared. No real user accounts are used; all data is sample data in the page.
 
 ## 7. Sources and citations (claim -> source)
 
@@ -143,19 +126,19 @@ All Shawarma adoption numbers in this README are measures to collect, not result
 ## 8. Scalability and cost
 
 What is shared (one copy for all visitors):
-- The server state file and sample data (`server/src/data.ts`, `server/src/state.ts`).
-- The extraction rule, state machine, selectors and passport logic (`server/src/*.ts`).
-- The built front end bundle and the API paths (`demo-app/`, `server/src/http.ts`).
+- The built site: one bundle from `demo-app/`, served by GitHub Pages.
+- The sample data and the rules (`demo-app/src/local/`).
 - The i18n dictionary (`demo-app/src/ui/i18n.ts`).
 
 What is per visitor:
+- The demo state lives in the browser tab and starts fresh on reload.
 - Language choice and text direction (`localStorage` key `shawarma.lang.v2`).
 - In-browser speech and Whisper model cache.
-- Per-visitor data lives in the single server store; the demo has no user accounts.
+- The demo has no user accounts.
 
 What has to change for a real user account:
 - Add authentication and per-user data storage (not in this demo).
-- Move from the single JSON store to a database.
+- Move from the in-browser store to a database.
 - Add per-supervisor identity instead of the demo supervisor switch.
 
 Cost table per 1,000 proofs (model, demo scale):
@@ -163,8 +146,7 @@ Cost table per 1,000 proofs (model, demo scale):
 | Item | Cost |
 |---|---:|
 | Front-end hosting (GitHub Pages) | 0 (free tier) |
-| API hosting (Render free plan) | 0 (free tier, sleeps after 15 min idle) |
-| Storage (single JSON file) | 0 |
+| Storage (in the browser) | 0 |
 | Domain (optional) | not included |
 | Total infra per 1,000 proofs | 0 AED / 0 USD at demo scale |
 

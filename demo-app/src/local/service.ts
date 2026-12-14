@@ -1,7 +1,7 @@
 // Every rule of the app lives here: the views the API returns, the checks on
 // the input, and the state changes. No HTTP details in this file.
 
-import { randomBytes } from "node:crypto";
+import { randomId } from "./ids.ts";
 import { shifts } from "./domain/data.ts";
 import { today } from "./domain/date.ts";
 import { extractProof, type ExtractedProof } from "./domain/extract.ts";
@@ -20,6 +20,30 @@ import type { Level, Proof, Shift, State, Supervisor, Worker } from "./domain/ty
 import { HttpError } from "./errors.ts";
 import { statementOf, type StatementRecord } from "./statement.ts";
 import type { Store } from "./store.ts";
+
+
+// The share link carries the passport in the token, so it opens on any phone
+// without a server. base64url keeps it safe in the address.
+function encodeToken(value: unknown): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  let bin = "";
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeToken(token: string): unknown | null {
+  try {
+    const b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+    const bin = atob(b64 + pad);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
 
 export const MIN_WORDS = 10;
 export const LEVELS: Level[] = ["Assisted", "Worked alone", "Led others"];
@@ -186,7 +210,7 @@ export function submitProof(
   const level = levelOr400(input.level);
   const state = store.getState();
   const proof: Proof = {
-    id: `p-${Date.now()}-${randomBytes(3).toString("hex")}`,
+    id: `p-${Date.now()}-${randomId(3)}`,
     workerName: state.worker.name,
     workerArea: state.worker.area,
     shiftId: shift.id,
@@ -250,17 +274,18 @@ export function declineProof(store: Store, id: string): Proof {
 
 export function createShare(store: Store): string {
   const state = store.getState();
-  const token = randomBytes(9).toString("base64url");
   const passport = buildPassport(state, state.worker.name, true);
-  store.addShare({
-    token,
-    createdAt: new Date().toISOString(),
-    passport: { ...passport, sharedAt: today() },
-  });
+  const shared: Passport = { ...passport, sharedAt: today() };
+  const token = encodeToken({ at: new Date().toISOString(), passport: shared });
+  store.addShare({ token, createdAt: new Date().toISOString(), passport: shared });
   return token;
 }
 
 export function sharedPassport(store: Store, token: string): Passport {
+  const packed = decodeToken(token);
+  if (packed && typeof packed === "object" && (packed as { passport?: unknown }).passport) {
+    return (packed as { passport: Passport }).passport;
+  }
   const share = store.getShare(token);
   if (!share) throw new HttpError(404, "This passport link is not valid");
   return share.passport;

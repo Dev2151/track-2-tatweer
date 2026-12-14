@@ -1,17 +1,13 @@
 name: Rebuild demo site
 
 # The front end in demo-app/ is built into app/, which GitHub Pages serves.
-# The API lives in server/ and runs on its own host. Set the repository
-# variable API_BASE (Settings > Secrets and variables > Actions > Variables) to
-# the public API address, for example https://api.example.com/api. With no
-# value, the built site calls /api on its own address and shows the "API is not
-# connected" screen, because Pages serves files only.
+# The app is one static site: its rules run in the browser, so there is no
+# server to start and no API address to set.
 
 on:
   push:
     paths:
       - "demo-app/**"
-      - "server/**"
       - ".github/workflows/rebuild-demo.yml"
   workflow_dispatch:
 
@@ -30,18 +26,12 @@ jobs:
           cache: npm
           cache-dependency-path: demo-app/package-lock.json
 
-      - name: Test the API
-        working-directory: server
-        run: npm test
-
       - name: Install the front end
         working-directory: demo-app
         run: npm ci
 
       - name: Build the front end
         working-directory: demo-app
-        env:
-          VITE_API_BASE: ${{ vars.API_BASE }}
         run: npm run build
 
       - name: Copy the build into app/
