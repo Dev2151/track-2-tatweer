@@ -4,7 +4,7 @@
 **Hosted API:** https://shawarma-api-iwfj.onrender.com/api (Render free plan, sleeps after 15 min idle)
 **Repo:** https://github.com/Dev2151/track-2-tatweer
 
-A hiring app for seasonal youth work in Al Dhafra, UAE (ages 15-21). It turns short event shifts into witness-confirmed proof of skill that employers can read.
+A hiring app for seasonal youth work in Al Dhafra (الظفرة), UAE (ages 15-21). It turns short event shifts into witness-confirmed proof of skill that employers can read.
 
 Read the full proposal: [Shawarma.md](Shawarma.md). Progress notes: [PROGRESS.md](PROGRESS.md).
 
