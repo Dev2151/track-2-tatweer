@@ -3,6 +3,8 @@
 **Live demo:** https://dev2151.github.io/track-2-tatweer/
 **Repo:** https://github.com/Dev2151/track-2-tatweer
 
+**Run it locally:** see [RUN.md](RUN.md). On Windows, double-click `run.bat`. On Mac or Linux, run `sh run.sh`. Then open http://127.0.0.1:8000/.
+
 A hiring app for seasonal youth work in Al Dhafra (الظفرة), UAE (ages 15-21). It turns short event shifts into witness-confirmed proof of skill that employers can read.
 
 ![Two phones: the find-a-shift home screen and the say-what-you-did proof screen](assets/two-phones.jpg)
