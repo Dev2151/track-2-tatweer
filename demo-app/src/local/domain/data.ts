@@ -148,7 +148,33 @@ export const seedState: State = {
     tagline: "Event crew. Set-up, guest welcome and backstage support.",
     phone: "+971 50 000 0000",
   },
-  applications: [],
+  applications: [
+    { shiftId: "s1", status: "completed", appliedAt: "2026-12-18" },
+  ],
   actingSupervisor: "Ali Al Marri",
-  proofs: [],
+  proofs: [
+    {
+      id: "p-sample-1",
+      workerName: "Mariam Al Hosani",
+      workerArea: "Madinat Zayed",
+      shiftId: "s1",
+      skill: "Event set-up",
+      statement: "I set up twelve tables and checked the shade before gates opened.",
+      level: "Worked alone",
+      status: "confirmed",
+      supervisor: {
+        name: "Ali Al Marri",
+        role: "Events lead",
+        org: "Al Dhafra Events Office",
+      },
+      createdAt: "2026-12-18",
+      confirmedAt: "2026-12-18",
+      confirmedBy: {
+        name: "Ali Al Marri",
+        role: "Events lead",
+        org: "Al Dhafra Events Office",
+      },
+      witnessNote: "Set up the welcome area before gates opened.",
+    },
+  ],
 };

@@ -113,16 +113,18 @@ describe("selectors", () => {
     assert.equal(supervisors().length, 6);
   });
 
-  it("starts empty on a first visit", () => {
-    // No applications and no proofs are pre-filled. The worker starts blank.
-    assert.equal(seedState.applications.length, 0);
-    assert.equal(seedState.proofs.length, 0);
+  it("starts with sample data on a first visit", () => {
+    // One completed shift and one confirmed proof are pre-filled, so a judge
+    // sees a working passport on the first load. Inbox stays empty.
+    assert.equal(seedState.applications.length, 1);
+    assert.equal(seedState.proofs.length, 1);
     assert.equal(inboxFor(seedState).length, 0);
     assert.equal(inboxFor({ ...seedState, actingSupervisor: "Fatima Al Ketbi" }).length, 0);
   });
 
   it("counts only the worker's confirmed skills", () => {
-    assert.equal(verifiedForWorker(seedState).length, 0);
+    // The seed has one confirmed skill for Mariam, so the count is 1.
+    assert.equal(verifiedForWorker(seedState).length, 1);
   });
 
   it("gives two workers two passport numbers", () => {
@@ -176,8 +178,8 @@ describe("reducer", () => {
 describe("passport", () => {
   it("carries confirmed skills only", () => {
     const passport = buildPassport(seedState, "Mariam Al Hosani");
-    assert.equal(passport.skills.length, 0);
-    assert.equal(passport.counts.confirmed, 0);
+    assert.equal(passport.skills.length, 1);
+    assert.equal(passport.counts.confirmed, 1);
     assert.equal(passport.counts.pending, 0);
     assert.equal(passport.counts.disputed, 0);
     assert.equal(passport.readOnly, false);

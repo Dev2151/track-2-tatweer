@@ -45,7 +45,7 @@ function levelLabel(l: Level, t: (k: any) => string) {
 
 export default function Path() {
   const { data, extract, submitProof } = useApp();
-  const { shifts, verified, completedShifts } = data;
+  const { shifts, verified, workableShifts: completedShifts } = data;
   const { lang, speechLang } = useLanguage();
   const t = useT();
   const [extracted, setExtracted] = useState<ExtractReply | null>(null);

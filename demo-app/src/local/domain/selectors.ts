@@ -35,6 +35,15 @@ export function completedShiftsFor(state: State): Shift[] {
     .filter((s): s is Shift => Boolean(s));
 }
 
+// Shifts a worker can write a proof for: applied (will be marked worked on
+// submit) or already completed. This closes the worked gap in the Path page.
+export function workableShiftsFor(state: State): Shift[] {
+  return state.applications
+    .filter((a) => a.status === "applied" || a.status === "completed")
+    .map((a) => shiftById(a.shiftId))
+    .filter((s): s is Shift => Boolean(s));
+}
+
 export function appliedIdsFor(state: State): string[] {
   return state.applications.map((a) => a.shiftId);
 }

@@ -7,8 +7,8 @@
 <sub>December 2026 · Track 2 · Team: Dev2151 and ehenyi-cpu</sub>
 
 ![Tests](https://img.shields.io/badge/TESTS-20_PASS?style=for-the-badge&labelColor=000000&color=000000)
-![Fixed](https://img.shields.io/badge/ISSUES_FIXED-17?style=for-the-badge&labelColor=000000&color=f1eee6)
-![Open](https://img.shields.io/badge/ISSUES_OPEN-8?style=for-the-badge&labelColor=000000&color=f1eee6)
+![Fixed](https://img.shields.io/badge/ISSUES_FIXED-18?style=for-the-badge&labelColor=000000&color=f1eee6)
+![Open](https://img.shields.io/badge/ISSUES_OPEN-7?style=for-the-badge&labelColor=000000&color=f1eee6)
 ![Stage](https://img.shields.io/badge/STAGE-DEMO?style=for-the-badge&labelColor=000000&color=f1eee6)
 
 **[▶ Live demo](https://dev2151.github.io/track-2-tatweer/)** &nbsp;·&nbsp; **[Proposal](Shawarma.md)** &nbsp;·&nbsp; **[Progress](PROGRESS.md)** &nbsp;·&nbsp; **[Run it](RUN.md)** &nbsp;·&nbsp; **[Repo](https://github.com/Dev2151/track-2-tatweer)**
@@ -23,7 +23,7 @@ The proposal is in [`Shawarma.md`](Shawarma.md). The demo app is in `app/` and i
 | --- | --- |
 | **Screens** | Home · Shifts · Path · Verify · Passport |
 | **Rules tests** | 20 tests, 20 pass |
-| **Bugs** | 17 fixed, 8 open (section 8) |
+| **Bugs** | 18 fixed, 7 open (section 8) |
 | **Used by real workers or supervisors** | Not yet |
 
 ## Contents
@@ -183,7 +183,7 @@ Sample data, not real users, not real shifts:
 | --- | --- | --- |
 | 18 | No login. Anyone can pick a supervisor in the demo switch and confirm, so self-confirmation is possible for the worker who also acts as a supervisor. A server and a login close this. | `core/app.ts` |
 | 19 | Two open tabs overwrite each other, because the whole state is saved on every change. | `core/storage.ts` |
-| 20 | You cannot mark an applied shift as worked. "Apply" only makes it "applied", so a new proof is possible only for the two shifts in the sample data. | `core/reducer.ts` |
+| 20 | Fixed: submitProof now auto-marks an applied shift as worked, and the Path page shows applied shifts too. | `core/reducer.ts` |
 | 21 | There is no service worker, so the app does not open offline, although the proposal says offline first. | build |
 | 22 | The language switch changes the direction only. The labels stay in English. | `ui/` |
 | 23 | The level guess uses keyword lists. Unusual wording gives no level, and the screen then keeps the level the worker picked. | `demo-app/src/local/domain/extract.ts` |

@@ -9,6 +9,7 @@ import { buildPassport, type Passport } from "./domain/passport.ts";
 import {
   appliedIdsFor,
   completedShiftsFor,
+  workableShiftsFor,
   inboxFor,
   passportNumber,
   pendingForWorker,
@@ -57,6 +58,7 @@ export interface Bootstrap {
   applications: State["applications"];
   appliedIds: string[];
   completedShifts: Shift[];
+  workableShifts: Shift[];
   // The worker's own proofs, newest first.
   myProofs: Proof[];
   verified: Proof[];
@@ -80,6 +82,7 @@ export function bootstrap(state: State): Bootstrap {
     applications: state.applications,
     appliedIds: appliedIdsFor(state),
     completedShifts: completedShiftsFor(state),
+    workableShifts: workableShiftsFor(state),
     myProofs: state.proofs.filter((p) => p.workerName === state.worker.name),
     verified: verifiedForWorker(state),
     pending: pendingForWorker(state),
@@ -209,6 +212,12 @@ export function submitProof(
   }
   const level = levelOr400(input.level);
   const state = store.getState();
+  // Close the worked gap: a worker who applies and then submits proof has
+  // worked the shift. Mark it completed so the proof loop does not stall.
+  const app = state.applications.find((a) => a.shiftId === shift.id);
+  if (app && app.status === "applied") {
+    store.apply({ type: "markWorked", shiftId: shift.id, at: today() });
+  }
   const proof: Proof = {
     id: `p-${Date.now()}-${randomId(3)}`,
     workerName: state.worker.name,

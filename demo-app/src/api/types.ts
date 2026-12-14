@@ -99,6 +99,7 @@ export interface Bootstrap {
   applications: Application[];
   appliedIds: string[];
   completedShifts: Shift[];
+  workableShifts: Shift[];
   myProofs: Proof[];
   verified: Proof[];
   pending: Proof[];
