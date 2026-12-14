@@ -1,7 +1,6 @@
 /* ============================================================
    SHAWARMA / NEO-BRUTALIST STYLE ONLY
    One style sheet. The pixel and clay styles are gone.
-   Mouse tilt and phone tilt rules are at the end.
    ============================================================ */
 
 /* ============================================================
@@ -2375,44 +2374,6 @@ select {
 .whisper-progress::-webkit-progress-value { background: var(--accent, var(--ink)); }
 .whisper-progress::-moz-progress-bar { background: var(--accent, var(--ink)); }
 
-/* ---------- mouse and phone tilt (set by the .ts files) ---------- */
-/* ---------- hover-follow tilt (set by hoverFollow.ts on pointermove) ---------- */
-.hover-follow {
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.12s ease-out, box-shadow 0.18s ease;
-}
-.hover-slide {
-  will-change: transform;
-  transition: transform 0.12s ease-out;
-}
-.gyro-follow {
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.25s ease-out, box-shadow 0.18s ease;
-}
-.gyro-slide {
-  will-change: transform;
-  transition: transform 0.25s ease-out;
-}
-.gyro-btn {
-  position: fixed;
-  left: 50%;
-  bottom: 5.2rem;
-  transform: translateX(-50%);
-  z-index: 101;
-  border: var(--bw) solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 0;
-  box-shadow: var(--shadow);
-  padding: 0.8rem 1.5rem;
-  font-weight: 800;
-  font-family: var(--sans);
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-.gyro-on .gyro-btn { display: none; }
 
 
 /* ---------- button fix: every button in the neo-brutalist style ---------- */
