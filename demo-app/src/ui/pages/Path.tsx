@@ -69,6 +69,7 @@ export default function Path() {
   const [whisperStatus, setWhisperStatus] = useState("");
   const [whisperProgress, setWhisperProgress] = useState(0);
   const recRef = useRef<any>(null);
+  const dictationBaseRef = useRef("");
   const mediaRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const whisperRef = useRef<Whisper | null>(null);
@@ -143,24 +144,48 @@ export default function Path() {
     } catch {
       // ignore
     }
+    // Drop any old session first, so two sessions never write the same words.
+    const old = recRef.current;
+    if (old) {
+      old.onresult = null;
+      old.onend = null;
+      old.onerror = null;
+      try {
+        old.stop();
+      } catch {
+        // ignore
+      }
+    }
     const rec = new SpeechRec();
     rec.lang = speechLang;
     rec.interimResults = false;
     rec.continuous = true;
+    // Text that was already in the box when this session started.
+    dictationBaseRef.current = statementRef.current.trim();
     rec.onresult = (e: any) => {
-      let text = "";
-      for (let i = e.resultIndex; i < e.results.length; i += 1) {
-        text += e.results[i][0].transcript;
+      // Rebuild this session's text from its final results only. Chrome can
+      // send an old final result again (resultIndex goes back to 0). Adding
+      // the new part each time repeated the words, so replace instead.
+      let heard = "";
+      for (let i = 0; i < e.results.length; i += 1) {
+        if (e.results[i].isFinal) heard += ` ${e.results[i][0].transcript}`;
       }
-      setStatement((prev) => `${prev} ${text.trim()}`.trim());
+      heard = heard.trim();
+      if (!heard) return;
+      const base = dictationBaseRef.current;
+      const next = base ? `${base} ${heard}` : heard;
+      statementRef.current = next;
+      setStatement(next);
     };
     rec.onend = () => {
+      recRef.current = null;
       setListening(false);
       const spoken = statementRef.current;
       if (!spoken.trim()) return;
       void runExtract(spoken);
     };
     rec.onerror = () => {
+      recRef.current = null;
       setListening(false);
       setError(t("microphoneBlocked" as any));
     };
